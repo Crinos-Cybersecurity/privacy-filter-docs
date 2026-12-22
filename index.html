@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Privacy Filter — Encontre e proteja dados pessoais antes que virem passivo</title>
-<meta name="description" content="API de conformidade GDPR/LGPD: detecção e anonimização de PII, score de conformidade, classificação de risco e moderação de conteúdo com IA.">
+<title>Privacy Filter — Find and protect personal data before it becomes a liability</title>
+<meta name="description" content="GDPR/LGPD compliance API: PII detection and anonymization, compliance score, sensitive risk classification and AI-powered content moderation.">
 <style>
   :root{
     --bg:#070b14; --surface:#0d1424; --elevated:#111a2e; --border:#1c2a44; --border-strong:#2b3f63;
@@ -76,10 +76,10 @@
   <div class="wrap nav">
     <div class="brand">Privacy<span>Filter</span></div>
     <nav class="nav-links">
-      <a href="#how">Como funciona</a>
-      <a href="#products">Produtos</a>
-      <a href="#coverage">Cobertura</a>
-      <a href="#plans">Planos</a>
+      <a href="#how">How it works</a>
+      <a href="#products">Products</a>
+      <a href="#coverage">Coverage</a>
+      <a href="#plans">Plans</a>
       <a href="docs/getting-started.md">Docs</a>
       <a href="docs/api-reference.md">API</a>
     </nav>
@@ -88,26 +88,26 @@
 
 <main>
   <section class="hero wrap" style="border-top:none">
-    <h1>Encontre e proteja dados pessoais<br><em>antes que virem passivo</em></h1>
-    <p>API de conformidade GDPR/LGPD que reúne detecção de PII, anonimização, score de conformidade, classificação de risco e moderação de conteúdo em um único motor. 29 locales, 6 idiomas e 41 tipos de dados sensíveis.</p>
+    <h1>Find and protect personal data<br><em>before it becomes a liability</em></h1>
+    <p>GDPR/LGPD compliance API that brings PII detection, anonymization, compliance scoring, risk classification and content moderation together in a single engine. 29 locales, 6 languages and 41 sensitive data types.</p>
     <div class="cta">
-      <a class="btn btn-primary" href="docs/getting-started.md">Começar agora</a>
-      <a class="btn" href="docs/api-reference.md">Ver referência da API</a>
+      <a class="btn btn-primary" href="docs/getting-started.md">Get started</a>
+      <a class="btn" href="docs/api-reference.md">View API reference</a>
     </div>
     <div class="stats">
-      <div class="stat"><b>41</b><small>Tipos de entidade sensível</small></div>
-      <div class="stat"><b>29</b><small>Locales em 6 idiomas</small></div>
-      <div class="stat"><b>10</b><small>Categorias de moderação via LLM</small></div>
+      <div class="stat"><b>41</b><small>Sensitive entity types</small></div>
+      <div class="stat"><b>29</b><small>Locales across 6 languages</small></div>
+      <div class="stat"><b>10</b><small>LLM moderation categories</small></div>
     </div>
   </section>
 
   <section class="wrap" id="how">
-    <h2>Um motor de detecção, cinco produtos</h2>
+    <h2>One detection engine, five products</h2>
     <ol class="steps">
-      <li><b>Detecção determinística</b><p>Regex por país + modelos spaCy e léxicons por idioma localizam documentos nacionais, contatos, nomes, endereços, dados de saúde, religião, opinião política e mais. O locale é obrigatório e nunca é degradado silenciosamente.</p></li>
-      <li><b>Anonimização e classificação</b><p>O mesmo resultado de detecção alimenta mascaramento, tokenização, generalização e a classificação determinística de risco em LOW, MEDIUM, HIGH ou CRITICAL.</p></li>
-      <li><b>IA generativa sob controle do admin</b><p>GDPR/LGPD Score e Content Moderation usam Anthropic ou DeepSeek, selecionado por variável de ambiente. Detecção, redação e risco continuam 100% determinísticos e sem LLM.</p></li>
-      <li><b>Resposta pronta para produção</b><p>JSON estruturado, autenticação fail-closed, rate limit por plano, CORS fechado por padrão, logs sem payload e auditoria apenas opt-in com metadados.</p></li>
+      <li><b>Deterministic detection</b><p>Country-specific regex + spaCy models and language lexicons locate national documents, contact details, names, addresses, health data, religion, political opinion and more. The locale is mandatory and never silently degraded.</p></li>
+      <li><b>Anonymization and classification</b><p>The same detection result powers masking, tokenization, generalization and deterministic risk classification as LOW, MEDIUM, HIGH or CRITICAL.</p></li>
+      <li><b>Generative AI under admin control</b><p>GDPR/LGPD Score and Content Moderation use Anthropic or DeepSeek, selected by environment variable. Detection, redaction and risk remain 100% deterministic and LLM-free.</p></li>
+      <li><b>Production-ready responses</b><p>Structured JSON, fail-closed authentication, plan-based rate limits, closed CORS by default, payload-free logs and opt-in metadata-only audit.</p></li>
     </ol>
     <div class="tags">
       <span class="tag">GDPR</span>
@@ -121,102 +121,102 @@
   </section>
 
   <section class="wrap" id="products">
-    <h2>O que a API entrega</h2>
+    <h2>What the API delivers</h2>
     <div class="grid">
       <div class="card">
         <h3>PII Detect</h3>
-        <p>Localiza entidades sensíveis com tipo, valor, posição, confiança e contagem.<br><code>POST /v1/pii/detect</code></p>
+        <p>Finds sensitive entities with type, value, position, confidence and count.<br><code>POST /v1/pii/detect</code></p>
       </div>
       <div class="card">
         <h3>PII Redact</h3>
-        <p>Anonimiza textos com estratégias MASK, TOKENIZE ou GENERALIZE.<br><code>POST /v1/pii/redact</code></p>
+        <p>Anonymizes text with MASK, TOKENIZE or GENERALIZE strategies.<br><code>POST /v1/pii/redact</code></p>
       </div>
       <div class="card">
         <h3>GDPR/LGPD Score</h3>
-        <p>Gera score 0–100, achados e recomendações de conformidade usando seu provedor de LLM.<br><code>POST /v1/gdpr_lgpd/score</code></p>
+        <p>Generates a 0–100 score, findings and compliance recommendations using your LLM provider.<br><code>POST /v1/gdpr_lgpd/score</code></p>
       </div>
       <div class="card">
         <h3>Sensitive Risk Classifier</h3>
-        <p>Classifica fluxos contínuos (chat, ticket, log) em LOW, MEDIUM, HIGH ou CRITICAL.<br><code>POST /v1/risk/classify</code></p>
+        <p>Classifies continuous streams (chat, ticket, log) as LOW, MEDIUM, HIGH or CRITICAL.<br><code>POST /v1/risk/classify</code></p>
       </div>
       <div class="card">
         <h3>Content Moderation</h3>
-        <p>Identifica conteúdo abusivo em qualquer idioma via LLM, com categoria, trecho e explicação.<br><code>POST /v1/moderation/analyze</code></p>
+        <p>Identifies abusive content in any language via LLM, with category, excerpt and explanation.<br><code>POST /v1/moderation/analyze</code></p>
       </div>
       <div class="card">
         <h3>Marketplace</h3>
-        <p>Onboarding Azure com API key própria, planos e webhook de operações. AWS, GCP e RapidAPI no domínio.<br><code>/v1/marketplace/azure/*</code></p>
+        <p>Azure onboarding with service-issued API keys, plans and operations webhook. AWS, GCP and RapidAPI in the domain.<br><code>/v1/marketplace/azure/*</code></p>
       </div>
     </div>
   </section>
 
   <section class="wrap" id="coverage">
-    <h2>O que o Privacy Filter identifica</h2>
+    <h2>What Privacy Filter identifies</h2>
     <ul class="find">
-      <li>CPF, CNPJ, CEP e documentos nacionais de 20+ países</li>
-      <li>E-mail, telefone, passaporte, endereço e nome de pessoa</li>
-      <li>Dados de saúde, gênero, religião, opinião política e aniversário</li>
-      <li>Incentivo ao suicídio ou automutilação</li>
-      <li>Homofobia, xenofobia, pedofilia, racismo e misoginia</li>
-      <li>Incentivo a violência e discurso de ódio</li>
-      <li>Xingamentos, ofensas e palavras de baixo calão</li>
-      <li>Conteúdo sexual</li>
+      <li>CPF, CNPJ, CEP and national documents from 20+ countries</li>
+      <li>Email, phone, passport, address and person name</li>
+      <li>Health data, gender, religion, political opinion and birthday</li>
+      <li>Encouragement of suicide or self-harm</li>
+      <li>Homophobia, xenophobia, pedophilia, racism and misogyny</li>
+      <li>Incitement to violence and hate speech</li>
+      <li>Insults, offenses and profanity</li>
+      <li>Sexual content</li>
     </ul>
-    <p style="margin-top:20px;color:var(--muted);font-size:14px">Veja a lista completa em <a href="docs/detection-coverage.md">docs/detection-coverage.md</a>.</p>
+    <p style="margin-top:20px;color:var(--muted);font-size:14px">See the full list in <a href="docs/detection-coverage.md">docs/detection-coverage.md</a>.</p>
   </section>
 
   <section class="wrap" id="plans">
-    <h2>Planos e limites</h2>
+    <h2>Plans and limits</h2>
     <div class="plans">
       <div class="plan">
         <h3>BASIC</h3>
         <div class="price">60 req / 60 s</div>
         <ul>
-          <li>Pilotos e validação</li>
-          <li>Detecção e redação de PII</li>
-          <li>Rate limit por API key</li>
-          <li>Ideal para baixo volume</li>
+          <li>Pilots and validation</li>
+          <li>PII detection and redaction</li>
+          <li>Per-API-key rate limit</li>
+          <li>Ideal for low volume</li>
         </ul>
-        <a class="btn" href="docs/plans.md">Detalhes dos planos</a>
+        <a class="btn" href="docs/plans.md">Plan details</a>
       </div>
       <div class="plan featured">
         <h3>PROFESSIONAL</h3>
         <div class="price">600 req / 60 s</div>
         <ul>
-          <li>Produtos em produção</li>
-          <li>Atendimento, chat e tickets</li>
-          <li>Score de conformidade e moderação</li>
-          <li>Rate limit por plano</li>
+          <li>Production products</li>
+          <li>Support, chat and tickets</li>
+          <li>Compliance score and moderation</li>
+          <li>Plan-based rate limit</li>
         </ul>
-        <a class="btn btn-primary" href="docs/plans.md">Detalhes dos planos</a>
+        <a class="btn btn-primary" href="docs/plans.md">Plan details</a>
       </div>
       <div class="plan">
         <h3>ENTERPRISE</h3>
-        <div class="price">6.000 req / 60 s</div>
+        <div class="price">6,000 req / 60 s</div>
         <ul>
-          <li>Volume alto e múltiplas réplicas</li>
-          <li>Redis compartilhado para rate limit</li>
-          <li>Integrações críticas</li>
-          <li>Marketplace e onboarding</li>
+          <li>High volume and multiple replicas</li>
+          <li>Shared Redis for rate limiting</li>
+          <li>Critical integrations</li>
+          <li>Marketplace and onboarding</li>
         </ul>
-        <a class="btn" href="docs/plans.md">Detalhes dos planos</a>
+        <a class="btn" href="docs/plans.md">Plan details</a>
       </div>
     </div>
   </section>
 
   <section class="wrap closing">
-    <h2>Privacidade desde a primeira requisição</h2>
-    <p>Textos processados em memória, logs sem payload, auditoria opt-in só com metadados e autenticação fail-closed.</p>
+    <h2>Privacy from the very first request</h2>
+    <p>Text processed in memory, payload-free logs, opt-in metadata-only audit and fail-closed authentication.</p>
     <div class="cta">
-      <a class="btn btn-primary" href="docs/getting-started.md">Primeiros passos</a>
-      <a class="btn" href="docs/how-it-works.md">Como funciona por dentro</a>
+      <a class="btn btn-primary" href="docs/getting-started.md">Getting started</a>
+      <a class="btn" href="docs/how-it-works.md">How it works under the hood</a>
     </div>
   </section>
 </main>
 
 <footer>
   <div class="wrap">
-    Privacy Filter é um produto da Crinos Cybersecurity. · <a href="https://github.com/Crinos-Cybersecurity">GitHub</a> · <a href="SECURITY.md">Segurança</a> · <a href="LICENSE">Licença</a>
+    Privacy Filter is a product of Crinos Cybersecurity. · <a href="https://github.com/Crinos-Cybersecurity">GitHub</a> · <a href="SECURITY.md">Security</a> · <a href="LICENSE">License</a>
   </div>
 </footer>
 

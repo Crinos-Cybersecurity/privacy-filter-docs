@@ -1,133 +1,132 @@
 # Privacy Filter
 
-**Encontre, masque, classifique e monitore dados pessoais antes que virem passivo.**
+**Find, redact, classify and monitor personal data before it becomes a liability.**
 
-API de conformidade GDPR/LGPD e proteção de dados que reúne, em um único motor de
-detecção, cinco produtos: **PII Detect**, **PII Redact**, **GDPR/LGPD Score**,
-**Sensitive Risk Classifier** e **Content Moderation**.
+A GDPR/LGPD compliance and data protection API that brings five products together in a
+single detection engine: **PII Detect**, **PII Redact**, **GDPR/LGPD Score**,
+**Sensitive Risk Classifier** and **Content Moderation**.
 
-[Documentação](docs/getting-started.md) · [Referência da API](docs/api-reference.md) · [Como funciona](docs/how-it-works.md) · [Cobertura](docs/detection-coverage.md) · [Planos](docs/plans.md)
+[Documentation](docs/getting-started.md) · [API Reference](docs/api-reference.md) · [How it works](docs/how-it-works.md) · [Coverage](docs/detection-coverage.md) · [Plans](docs/plans.md)
 
 ---
 
-> **Sobre este repositório** — Este é o espaço público de documentação e landing page
-> do Privacy Filter. O código-fonte do produto é proprietário e não é publicado aqui.
+> **About this repository** — This is the public home for Privacy Filter documentation
+> and landing material. The product source code is proprietary and not published here.
 
-## O que é o Privacy Filter?
+## What is Privacy Filter?
 
-O Privacy Filter implementa **um único motor de detecção de dados pessoais e sensíveis**
-— baseado em regex determinística, NLP em português, inglês, francês, espanhol, alemão e
-italiano, e modelos spaCy — e o expõe por meio de diferentes produtos comerciais. Todos
-os produtos reaproveitam o mesmo motor, o que mantém a cobertura consistente e o custo
-marginal baixo.
+Privacy Filter implements **a single detection engine for personal and sensitive data**
+— based on deterministic regex, NLP in Portuguese, English, French, Spanish, German and
+Italian, and spaCy models — and exposes it through different commercial products. Every
+product reuses the same engine, keeping coverage consistent and marginal cost low.
 
-A API foi desenhada para fluxos reais de produto: textos de usuários, atendimento,
-tickets, logs, políticas de privacidade, contratos, formulários e integrações de chat.
-Ela identifica dados pessoais, anonimiza conteúdo, gera parecer de conformidade,
-classifica risco e modera conteúdo abusivo sem exigir que o time escreva regras ou
-mantenha modelos próprios.
+The API is designed for real product workflows: user text, customer support, tickets,
+logs, privacy policies, contracts, forms and chat integrations. It identifies personal
+data, anonymizes content, generates compliance opinions, classifies risk and moderates
+abusive content without requiring your team to write rules or maintain models.
 
-## Produtos
+## Products
 
-| Produto | Endpoint | O que faz |
+| Product | Endpoint | What it does |
 | --- | --- | --- |
-| **PII Detect** | `POST /v1/pii/detect` | Localiza entidades sensíveis no texto, com tipo, posição, valor e confiança |
-| **PII Redact** | `POST /v1/pii/redact` | Anonimiza o texto usando máscara, tokenização ou generalização |
-| **GDPR/LGPD Score** | `POST /v1/gdpr_lgpd/score` | Gera parecer de aderência à GDPR/LGPD com score 0–100, achados e recomendações |
-| **Sensitive Risk Classifier** | `POST /v1/risk/classify` | Classifica o risco de um fluxo contínuo em LOW, MEDIUM, HIGH ou CRITICAL |
-| **Content Moderation** | `POST /v1/moderation/analyze` | Detecta conteúdo abusivo via LLM, independentemente do idioma de entrada |
+| **PII Detect** | `POST /v1/pii/detect` | Finds sensitive entities in text with type, position, value and confidence |
+| **PII Redact** | `POST /v1/pii/redact` | Anonymizes text using mask, tokenization or generalization |
+| **GDPR/LGPD Score** | `POST /v1/gdpr_lgpd/score` | Generates a GDPR/LGPD compliance opinion with a 0–100 score, findings and recommendations |
+| **Sensitive Risk Classifier** | `POST /v1/risk/classify` | Classifies continuous stream risk as LOW, MEDIUM, HIGH or CRITICAL |
+| **Content Moderation** | `POST /v1/moderation/analyze` | Detects abusive content via LLM, regardless of the input language |
 
-As rotas de produto exigem o header `X-API-Key` e respeitam rate limit por plano. Há
-também rotas públicas para o fluxo de onboarding do Azure Marketplace.
+Product routes require the `X-API-Key` header and respect plan-based rate limits. There
+are also public routes for the Azure Marketplace onboarding flow.
 
-## Para quem é
+## Who it is for
 
-| Público | O problema | O que o Privacy Filter muda |
+| Audience | The problem | What Privacy Filter changes |
 | --- | --- | --- |
-| **Times de produto** | Dados pessoais aparecem em chats, tickets e formulários antes de qualquer revisão. | Detecção e anonimização em uma chamada de API, com cobertura multi-locale. |
-| **DPO, jurídico e compliance** | Avaliar políticas, contratos e formulários manualmente não escala. | Parecer objetivo com score, achados e recomendações acionáveis em segundos. |
-| **Plataformas de IA e atendimento** | Conteúdo sensível e abusivo exige triagem contínua. | Classificação de risco e moderação de conteúdo no mesmo núcleo de detecção. |
-| **SaaS em marketplaces** | Vender para clientes globais exige billing, planos e limites por cliente. | Onboarding Azure Marketplace, API keys próprias e rate limit por plano. |
+| **Product teams** | Personal data appears in chats, tickets and forms before any review. | Detection and anonymization in one API call, with multi-locale coverage. |
+| **DPOs, legal and compliance** | Reviewing policies, contracts and forms manually doesn't scale. | Objective opinion with score, findings and actionable recommendations in seconds. |
+| **AI and support platforms** | Sensitive and abusive content requires continuous triage. | Risk classification and content moderation on the same detection core. |
+| **Marketplace SaaS** | Selling to global customers requires billing, plans and per-customer limits. | Azure Marketplace onboarding, service-issued API keys and plan-based rate limits. |
 
-## Como funciona
+## How it works
 
-1. **Envie o texto** — o conteúdo é processado em memória, sem persistência.
-2. **Detecção determinística** — documentos nacionais, e-mail, telefone, passaporte,
-   dados de saúde, opinião política, religião, gênero, endereço, nome e data de
-   nascimento são localizados por regex e NLP, conforme o `locale` informado.
-3. **Transformação e classificação** — os produtos PII Redact, Sensitive Risk Classifier
-   e GDPR/LGPD Score reaproveitam o resultado da detecção.
-4. **LLM para parecer e moderação** — o GDPR/LGPD Score gera o parecer textual via
-   Anthropic ou DeepSeek; o Content Moderation usa o LLM para identificar conteúdo
-   abusivo em qualquer idioma.
-5. **Resposta estruturada** — cada endpoint devolve JSON tipado, com erros padronizados
-   e status HTTP apropriados.
+1. **Send the text** — content is processed in memory, without persistence.
+2. **Deterministic detection** — national documents, email, phone, passport, health data,
+   political opinion, religion, gender, address, name and date of birth are located by
+   regex and NLP, according to the provided `locale`.
+3. **Transformation and classification** — PII Redact, Sensitive Risk Classifier and
+   GDPR/LGPD Score reuse the detection result.
+4. **LLM for opinion and moderation** — GDPR/LGPD Score generates the textual opinion via
+   Anthropic or DeepSeek; Content Moderation uses the LLM to identify abusive content in
+   any language.
+5. **Structured response** — every endpoint returns typed JSON, with standardized errors
+   and appropriate HTTP status codes.
 
-Detalhes completos em [docs/how-it-works.md](docs/how-it-works.md).
+Full details in [docs/how-it-works.md](docs/how-it-works.md).
 
-## O que a API detecta
+## What the API detects
 
-- **41 tipos de entidade sensível**, incluindo CPF, CNPJ, CEP, NIF, SSN, NIN, SIN, NIR,
-  documentos nacionais de toda a América Latina, Europa e Suíça, além de `EMAIL`,
+- **41 sensitive entity types**, including CPF, CNPJ, CEP, NIF, SSN, NIN, SIN, NIR,
+  national documents across Latin America, Europe and Switzerland, plus `EMAIL`,
   `PHONE`, `PASSPORT`, `PERSON_NAME`, `ADDRESS`, `HEALTH_DATA`, `GENDER`, `POLITICAL`,
-  `RELIGION` e `BIRTHDAY`.
-- **29 locales** em 6 idiomas: `pt`, `en`, `fr`, `es`, `de` e `it`.
-- **10 categorias de conteúdo abusivo**, incluindo incentivo ao suicídio/automutilação,
-  homofobia, xenofobia, pedofilia, racismo, misoginia, incentivo a violência, discurso
-  de ódio, xingamentos/palavrões e conteúdo sexual.
-- **4 níveis de risco** determinísticos: `LOW`, `MEDIUM`, `HIGH` e `CRITICAL`.
+  `RELIGION` and `BIRTHDAY`.
+- **29 locales** across 6 languages: `pt`, `en`, `fr`, `es`, `de` and `it`.
+- **10 abusive content categories**, including encouragement of suicide/self-harm,
+  homophobia, xenophobia, pedophilia, racism, misogyny, incitement to violence, hate
+  speech, insults/profanity and sexual content.
+- **4 deterministic risk levels**: `LOW`, `MEDIUM`, `HIGH` and `CRITICAL`.
 
-Lista completa em [docs/detection-coverage.md](docs/detection-coverage.md).
+Full list in [docs/detection-coverage.md](docs/detection-coverage.md).
 
-## Privacidade e segurança por design
+## Privacy and security by design
 
-- **Zero retenção por padrão**: o texto não é gravado em disco nem em banco.
-- **Logs sem payload**: logs de acesso registram apenas método, rota, status e duração.
-- **Auditoria opt-in**: o header `X-Enable-Audit-Log: true` registra apenas metadados
-  (contagem e tipos), nunca o conteúdo.
-- **Autenticação fail-closed**: sem `API_KEYS` ou cliente ativo, a requisição é negada.
-- **CORS fechado por padrão**: origens precisam ser explicitamente configuradas.
-- **Provedor de IA configurável**: o admin escolhe entre Anthropic e DeepSeek via
-  `LLM_PROVIDER`; as chaves ficam apenas em variáveis de ambiente.
+- **Zero retention by default**: text is never written to disk or a database.
+- **Payload-free logs**: access logs record only method, route, status and duration.
+- **Opt-in audit**: the `X-Enable-Audit-Log: true` header records metadata only (count
+  and types), never the content.
+- **Fail-closed authentication**: without `API_KEYS` or an active customer, the request is
+  denied.
+- **Closed CORS by default**: origins must be explicitly configured.
+- **Configurable AI provider**: the admin chooses between Anthropic and DeepSeek via
+  `LLM_PROVIDER`; keys live only in environment variables.
 
-Veja [SECURITY.md](SECURITY.md) para o canal de reporte de vulnerabilidades.
+See [SECURITY.md](SECURITY.md) for the vulnerability reporting channel.
 
-## Planos e rate limit
+## Plans and rate limits
 
-| Plano | Limite padrão | Indicado para |
+| Plan | Default limit | Best for |
 | --- | --- | --- |
-| **BASIC** | 60 requisições / 60 s | Pilotos, validação e baixo volume |
-| **PROFESSIONAL** | 600 requisições / 60 s | Produtos em produção e fluxos de atendimento |
-| **ENTERPRISE** | 6.000 requisições / 60 s | Volume alto, múltiplas réplicas e integrações críticas |
+| **BASIC** | 60 requests / 60 s | Pilots, validation and low volume |
+| **PROFESSIONAL** | 600 requests / 60 s | Production products and support workflows |
+| **ENTERPRISE** | 6,000 requests / 60 s | High volume, multiple replicas and critical integrations |
 
-Marketplaces suportados no domínio: **Azure**, **AWS**, **GCP** e **RapidAPI**. A
-integração completa de onboarding está implementada para Azure; os demais estão
-preparados no modelo de cliente/plano. Detalhes em [docs/plans.md](docs/plans.md).
+Marketplaces supported in the domain: **Azure**, **AWS**, **GCP** and **RapidAPI**. Full
+onboarding integration is implemented for Azure; the others are prepared in the
+customer/plan model. Details in [docs/plans.md](docs/plans.md).
 
-## Começando
+## Getting started
 
-O guia completo está em [docs/getting-started.md](docs/getting-started.md). Em resumo:
+The complete guide is in [docs/getting-started.md](docs/getting-started.md). In short:
 
-1. Configure `API_KEYS` e, se for usar LLM, `LLM_PROVIDER` e a chave do provedor.
-2. Suba a API com `uv run uvicorn src.interface.main:app --port 8000` ou Docker.
-3. Envie uma requisição com os headers `X-API-Key` e `Content-Type: application/json`.
+1. Configure `API_KEYS` and, if using LLM features, `LLM_PROVIDER` and the provider key.
+2. Start the API with `uv run uvicorn src.interface.main:app --port 8000` or Docker.
+3. Send a request with the `X-API-Key` and `Content-Type: application/json` headers.
 
-## Documentação
+## Documentation
 
-- [Primeiros passos](docs/getting-started.md)
-- [Referência da API](docs/api-reference.md)
-- [Como funciona e arquitetura](docs/how-it-works.md)
-- [Cobertura de detecção e moderação](docs/detection-coverage.md)
-- [Planos, rate limit e marketplaces](docs/plans.md)
-- [Perguntas frequentes](docs/faq.md)
-- [Política de segurança](SECURITY.md)
+- [Getting started](docs/getting-started.md)
+- [API reference](docs/api-reference.md)
+- [How it works and architecture](docs/how-it-works.md)
+- [Detection and moderation coverage](docs/detection-coverage.md)
+- [Plans, rate limits and marketplaces](docs/plans.md)
+- [FAQ](docs/faq.md)
+- [Security policy](SECURITY.md)
 
-## Contato
+## Contact
 
-- Organização: [Crinos Cybersecurity](https://github.com/Crinos-Cybersecurity)
-- Repositório de documentação: [privacy-filter-docs](https://github.com/Crinos-Cybersecurity/privacy-filter-docs)
+- Organization: [Crinos Cybersecurity](https://github.com/Crinos-Cybersecurity)
+- Documentation repository: [privacy-filter-docs](https://github.com/Crinos-Cybersecurity/privacy-filter-docs)
 
 ---
 
-© Crinos Cybersecurity. Privacy Filter é um produto da Crinos Cybersecurity. Todos os
-direitos reservados — veja [LICENSE](LICENSE).
+© Crinos Cybersecurity. Privacy Filter is a Crinos Cybersecurity product. All rights
+reserved — see [LICENSE](LICENSE).

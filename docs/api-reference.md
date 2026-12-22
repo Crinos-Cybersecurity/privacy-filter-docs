@@ -1,32 +1,32 @@
-# Referência da API
+# API Reference
 
-Base URL local de desenvolvimento: `http://localhost:8000`  
-Todos os payloads e respostas usam JSON (`Content-Type: application/json`).
+Local development base URL: `http://localhost:8000`  
+All payloads and responses use JSON (`Content-Type: application/json`).
 
-## Autenticação e comum a todos os endpoints
+## Authentication and common rules
 
-- **Header obrigatório nos produtos:** `X-API-Key: <sua-key>`
-- **Rotas públicas:** apenas `/v1/marketplace/azure/landing` e
+- **Required header on products:** `X-API-Key: <your-key>`
+- **Public routes:** only `/v1/marketplace/azure/landing` and
   `/v1/marketplace/azure/webhook`.
-- **Tamanho máximo do campo `text`:** 50.000 caracteres.
-- **Auditoria opt-in:** `X-Enable-Audit-Log: true` registra apenas metadados
-  (endpoint, cliente, contagem e tipos detectados). O texto nunca é armazenado.
-- **Locale:** obrigatório em PII Detect, PII Redact, GDPR/LGPD Score e Sensitive Risk
-  Classifier; deve estar na lista de 29 locales suportados. Não é usado em Content
+- **Maximum `text` length:** 50,000 characters.
+- **Opt-in audit:** `X-Enable-Audit-Log: true` records metadata only (endpoint,
+  customer, count and detected types). The text itself is never stored.
+- **Locale:** required in PII Detect, PII Redact, GDPR/LGPD Score and Sensitive Risk
+  Classifier; it must be one of the 29 supported locales. It is not used by Content
   Moderation.
 
 ## 1. PII Detect
 
 `POST /v1/pii/detect`
 
-Localiza ocorrências de dados pessoais/sensíveis no texto.
+Finds occurrences of personal/sensitive data in the text.
 
 **Request**
 
 ```json
 {
-  "text": "Meu e-mail é ana@empresa.com",
-  "locale": "pt-BR"
+  "text": "My email is ana@company.com",
+  "locale": "en-US"
 }
 ```
 
@@ -37,9 +37,9 @@ Localiza ocorrências de dados pessoais/sensíveis no texto.
   "entities": [
     {
       "entity_type": "EMAIL",
-      "value": "ana@empresa.com",
-      "start": 13,
-      "end": 28,
+      "value": "ana@company.com",
+      "start": 12,
+      "end": 27,
       "confidence": 0.95
     }
   ],
@@ -48,38 +48,38 @@ Localiza ocorrências de dados pessoais/sensíveis no texto.
 }
 ```
 
-Cada entidade traz `entity_type`, o valor encontrado, os índices `start`/`end`
-(intervalo exclusivo no fim) e `confidence` entre `0.0` e `1.0`.
+Each entity includes `entity_type`, the matched value, `start`/`end` offsets (end is
+exclusive) and `confidence` between `0.0` and `1.0`.
 
 ## 2. PII Redact
 
 `POST /v1/pii/redact`
 
-Detecta e anonimiza as entidades encontradas no texto.
+Detects and anonymizes the entities found in the text.
 
 **Request**
 
 ```json
 {
-  "text": "Meu e-mail é ana@empresa.com",
-  "locale": "pt-BR",
+  "text": "My email is ana@company.com",
+  "locale": "en-US",
   "strategy": "MASK"
 }
 ```
 
-`strategy` é opcional e aceita:
+`strategy` is optional and accepts:
 
-| Valor | Efeito |
+| Value | Effect |
 | --- | --- |
-| `MASK` (padrão) | Substitui cada entidade por `*` repetidos pelo tamanho original |
-| `TOKENIZE` | Substitui por token numerado por tipo, ex.: `<EMAIL_1>` |
-| `GENERALIZE` | Substitui por marcador de tipo, ex.: `[EMAIL]` |
+| `MASK` (default) | Replaces each entity with `*` repeated to its original length |
+| `TOKENIZE` | Replaces with a numbered token per type, e.g. `<EMAIL_1>` |
+| `GENERALIZE` | Replaces with a type marker, e.g. `[EMAIL]` |
 
 **Response `200`**
 
 ```json
 {
-  "redacted_text": "Meu e-mail é ***************",
+  "redacted_text": "My email is ***************",
   "entities_found": 1,
   "entity_types": ["EMAIL"]
 }
@@ -89,17 +89,16 @@ Detecta e anonimiza as entidades encontradas no texto.
 
 `POST /v1/gdpr_lgpd/score`
 
-Gera parecer de aderência à GDPR/LGPD sobre um texto (política de privacidade,
-formulário, contrato etc.). O nível de risco é calculado **deterministicamente** a
-partir das entidades detectadas; o LLM gera apenas `score`, `findings` e
-`recommendations`.
+Generates a GDPR/LGPD compliance opinion about a text (privacy policy, form, contract,
+etc.). The risk level is calculated **deterministically** from detected entities; the
+LLM generates only `score`, `findings` and `recommendations`.
 
 **Request**
 
 ```json
 {
-  "text": "Texto da política de privacidade...",
-  "locale": "pt-BR"
+  "text": "Privacy policy text...",
+  "locale": "en-US"
 }
 ```
 
@@ -109,30 +108,30 @@ partir das entidades detectadas; o LLM gera apenas `score`, `findings` e
 {
   "score": 70,
   "risk_level": "MEDIUM",
-  "findings": ["Coleta de e-mail sem finalidade explícita"],
-  "recommendations": ["Adicionar cláusula de finalidade específica"],
+  "findings": ["Email collected without an explicit purpose"],
+  "recommendations": ["Add a specific-purpose clause"],
   "entities_found": 1
 }
 ```
 
-- `score`: inteiro entre `0` e `100` (100 = totalmente aderente).
-- `risk_level`: `LOW`, `MEDIUM`, `HIGH` ou `CRITICAL`.
-- `findings` e `recommendations`: até 5 itens cada.
-- Requer `ANTHROPIC_API_KEY` ou `DEEPSEEK_API_KEY` conforme `LLM_PROVIDER`.
+- `score`: integer between `0` and `100` (100 = fully compliant).
+- `risk_level`: `LOW`, `MEDIUM`, `HIGH` or `CRITICAL`.
+- `findings` and `recommendations`: up to 5 items each.
+- Requires `ANTHROPIC_API_KEY` or `DEEPSEEK_API_KEY` according to `LLM_PROVIDER`.
 
 ## 4. Sensitive Risk Classifier
 
 `POST /v1/risk/classify`
 
-Classifica o risco de um trecho de fluxo contínuo (chat, ticket, log) a partir das
-entidades sensíveis presentes.
+Classifies the risk of a continuous stream snippet (chat, ticket, log) based on the
+sensitive entities present.
 
 **Request**
 
 ```json
 {
-  "text": "Paciente relata diagnóstico de HIV",
-  "locale": "pt-BR"
+  "text": "Patient reports an HIV diagnosis",
+  "locale": "en-US"
 }
 ```
 
@@ -146,21 +145,21 @@ entidades sensíveis presentes.
 }
 ```
 
-A classificação é determinística: o nível final é a maior severidade entre os tipos
-encontrados (`LOW` quando nenhuma entidade é detectada).
+Classification is deterministic: the final level is the highest severity among the
+detected types (`LOW` when no entity is found).
 
 ## 5. Content Moderation
 
 `POST /v1/moderation/analyze`
 
-Analisa conteúdo abusivo/ilícito via LLM. **Não exige `locale`** e detecta conteúdo
-independentemente do idioma de entrada.
+Analyzes abusive/unlawful content via LLM. **Does not require `locale`** and detects
+content regardless of the input language.
 
 **Request**
 
 ```json
 {
-  "text": "texto a ser analisado"
+  "text": "text to analyze"
 }
 ```
 
@@ -173,50 +172,50 @@ independentemente do idioma de entrada.
   "findings": [
     {
       "category": "HATE_SPEECH",
-      "excerpt": "trecho identificado",
-      "explanation": "breve explicação"
+      "excerpt": "identified excerpt",
+      "explanation": "brief explanation"
     }
   ]
 }
 ```
 
-- `flagged`: `true` quando há pelo menos um achado.
-- `categories`: lista ordenada de categorias únicas.
-- `findings`: achados individuais com `category`, `excerpt` (opcional) e
-  `explanation` (opcional).
+- `flagged`: `true` when there is at least one finding.
+- `categories`: sorted list of unique categories.
+- `findings`: individual findings with `category`, optional `excerpt` and optional
+  `explanation`.
 
-Categorias possíveis: `SUICIDE_SELF_HARM`, `HOMOPHOBIA`, `XENOPHOBIA`,
-`PEDOPHILIA`, `RACISM`, `MISOGYNY`, `VIOLENCE_INCITEMENT`, `HATE_SPEECH`,
-`INSULT_PROFANITY`, `SEXUAL_CONTENT`.
+Possible categories: `SUICIDE_SELF_HARM`, `HOMOPHOBIA`, `XENOPHOBIA`, `PEDOPHILIA`,
+`RACISM`, `MISOGYNY`, `VIOLENCE_INCITEMENT`, `HATE_SPEECH`, `INSULT_PROFANITY`,
+`SEXUAL_CONTENT`.
 
 ## 6. Azure Marketplace — landing
 
 `GET /v1/marketplace/azure/landing?token=<x-ms-marketplace-token>`
 
-Rota **pública** usada como Landing Page URL no Partner Center. Resolve o token opaco
-da Azure, mapeia o `planId` para `PlanTier` (`BASIC`, `PROFESSIONAL`, `ENTERPRISE`),
-cria ou reaproveita o cliente, emite a API key e ativa a assinatura.
+**Public** route used as the Landing Page URL in Partner Center. It resolves the opaque
+Azure token, maps `planId` to `PlanTier` (`BASIC`, `PROFESSIONAL`, `ENTERPRISE`), creates
+or reuses the customer, issues the API key and activates the subscription.
 
 **Response `200`**
 
 ```json
 {
-  "api_key": "chave-gerada-pelo-servico",
+  "api_key": "service-issued-key",
   "plan": "PROFESSIONAL",
-  "subscription_id": "assinatura-azure"
+  "subscription_id": "azure-subscription"
 }
 ```
 
-Requer `REDIS_URL` e credenciais Azure configuradas. Um `planId` sem mapeamento
-retorna erro de domínio (`UnsupportedPlanError`).
+Requires `REDIS_URL` and Azure credentials. An unmapped `planId` returns a domain error
+(`UnsupportedPlanError`).
 
 ## 7. Azure Marketplace — webhook
 
 `POST /v1/marketplace/azure/webhook`
 
-Rota **pública** usada como Webhook URL no Partner Center. Recebe a notificação de
-operação, busca os detalhes completos na Azure, atualiza o cliente e confirma o
-processamento.
+**Public** route used as the Webhook URL in Partner Center. Receives the operation
+notification, fetches the full details from Azure, updates the customer and acknowledges
+processing.
 
 **Request**
 
@@ -227,51 +226,51 @@ processamento.
 }
 ```
 
-**Response `204`** (sem corpo)
+**Response `204`** (no body)
 
-Operações tratadas:
+Handled operations:
 
-- `Subscribe` / `Reinstate` → cliente `ACTIVE`
-- `Suspend` → cliente `SUSPENDED`
-- `Unsubscribe` → cliente `UNSUBSCRIBED`
-- `ChangePlan` → atualiza `plan` conforme mapeamento do `planId`
-- `ChangeQuantity` → reconhecido e ignorado (o produto não é licenciado por assento)
+- `Subscribe` / `Reinstate` → customer `ACTIVE`
+- `Suspend` → customer `SUSPENDED`
+- `Unsubscribe` → customer `UNSUBSCRIBED`
+- `ChangePlan` → updates `plan` according to the mapped `planId`
+- `ChangeQuantity` → acknowledged and ignored (the product is not seat-licensed)
 
-## Códigos de erro
+## Error codes
 
-| Status | Significado |
+| Status | Meaning |
 | --- | --- |
-| `400` | Erro de domínio (ex.: assinatura desconhecida, planId sem mapeamento) |
-| `401` | `X-API-Key` ausente |
-| `403` | API key inválida ou cliente inativo/suspenso |
-| `422` | Payload inválido, texto vazio, texto > 50.000 caracteres ou locale inválido |
-| `429` | Rate limit excedido; header `Retry-After` informa os segundos |
-| `500` | Configuração do servidor ausente/inválida (ex.: API key ou chave LLM) |
-| `502` | Erro inesperado do provedor de IA ou erro upstream |
-| `503` | Provedor de IA indisponível, timeout ou falha de conexão |
+| `400` | Domain error (e.g. unknown subscription, unmapped planId) |
+| `401` | Missing `X-API-Key` |
+| `403` | Invalid API key or inactive/suspended customer |
+| `422` | Invalid payload, empty text, text > 50,000 characters or invalid locale |
+| `429` | Rate limit exceeded; `Retry-After` header gives the seconds to wait |
+| `500` | Missing/invalid server configuration (e.g. API key or LLM key) |
+| `502` | Unexpected AI provider error or upstream failure |
+| `503` | AI provider unavailable, timeout or connection failure |
 
-Formato de erro:
+Error format:
 
 ```json
 {
-  "detail": "mensagem descritiva"
+  "detail": "descriptive message"
 }
 ```
 
 ## Rate limit
 
-O limite é contado por API key em janela fixa:
+The limit is counted per API key in a fixed window:
 
-- Keys estáticas (`API_KEYS`): usam `RATE_LIMIT_MAX_REQUESTS` /
-  `RATE_LIMIT_WINDOW_SECONDS` (padrão 60 req / 60 s).
-- Clientes de marketplace: usam o limite do plano (`BASIC` 60/60 s, `PROFESSIONAL`
-  600/60 s, `ENTERPRISE` 6.000/60 s).
+- Static keys (`API_KEYS`): use `RATE_LIMIT_MAX_REQUESTS` /
+  `RATE_LIMIT_WINDOW_SECONDS` (default 60 req / 60 s).
+- Marketplace customers: use their plan limit (`BASIC` 60/60 s, `PROFESSIONAL`
+  600/60 s, `ENTERPRISE` 6,000/60 s).
 
-O contador usa Redis quando `REDIS_URL` está configurado; caso contrário, fica em
-memória (adequado apenas para uma réplica).
+The counter uses Redis when `REDIS_URL` is configured; otherwise it stays in memory
+(suitable for a single replica only).
 
-## LLM (GDPR/LGPD Score e Content Moderation)
+## LLM (GDPR/LGPD Score and Content Moderation)
 
-O provedor é escolhido pelo admin via `LLM_PROVIDER=anthropic|deepseek`. As chamadas
-usam saída estruturada e mapeiam erros para os status HTTP acima. Nenhum resultado de
-detecção/redação/risco depende de LLM.
+The provider is chosen by the admin via `LLM_PROVIDER=anthropic|deepseek`. Calls use
+structured output and map errors to the HTTP statuses above. No detection, redaction or
+risk result depends on an LLM.

@@ -1,98 +1,96 @@
-# Perguntas frequentes
+# Frequently asked questions
 
-## O que o Privacy Filter faz exatamente?
+## What exactly does Privacy Filter do?
 
-Ele expõe uma API que analisa textos para localizar dados pessoais/sensíveis, anonimizar
-PII, gerar parecer de conformidade GDPR/LGPD, classificar risco e moderar conteúdo
-abusivo. Todos os produtos de PII compartilham o mesmo motor de detecção.
+It exposes an API that analyzes text to locate personal/sensitive data, anonymize PII,
+generate GDPR/LGPD compliance opinions, classify risk and moderate abusive content. All
+PII products share the same detection engine.
 
-## Preciso de LLM para usar a API?
+## Do I need an LLM to use the API?
 
-Não para PII Detect, PII Redact e Sensitive Risk Classifier — esses são 100%
-determinísticos (regex + spaCy + léxicons). Apenas **GDPR/LGPD Score** e **Content
-Moderation** usam LLM, e o provedor pode ser Anthropic ou DeepSeek, escolhido pelo
-administrador via `LLM_PROVIDER`.
+Not for PII Detect, PII Redact and Sensitive Risk Classifier — those are 100%
+deterministic (regex + spaCy + lexicons). Only **GDPR/LGPD Score** and **Content
+Moderation** use an LLM, and the provider can be Anthropic or DeepSeek, chosen by the
+administrator via `LLM_PROVIDER`.
 
-## Qual provedor de IA é usado?
+## Which AI provider is used?
 
-O administrador escolhe via variável de ambiente:
+The administrator chooses via an environment variable:
 
 ```env
-LLM_PROVIDER=anthropic   # padrão
-# ou
+LLM_PROVIDER=anthropic   # default
+# or
 LLM_PROVIDER=deepseek
 ```
 
-A chave correspondente (`ANTHROPIC_API_KEY` ou `DEEPSEEK_API_KEY`) precisa estar
-configurada. Um valor inválido em `LLM_PROVIDER` gera `500` estruturado.
+The corresponding key (`ANTHROPIC_API_KEY` or `DEEPSEEK_API_KEY`) must be configured. An
+invalid `LLM_PROVIDER` returns a structured `500`.
 
-## Os textos são armazenados?
+## Is text stored?
 
-Não. O processamento acontece em memória e o texto não é persistido em disco ou banco.
-Os logs de acesso não registram payload. A auditoria é opt-in
-(`X-Enable-Audit-Log: true`) e grava apenas metadados (contagem e tipos detectados),
-nunca o conteúdo.
+No. Processing happens in memory and the text is not persisted to disk or a database.
+Access logs do not record payloads. Audit is opt-in (`X-Enable-Audit-Log: true`) and
+records metadata only (count and detected types), never the content.
 
-## O texto é enviado para fora?
+## Is text sent externally?
 
-Somente nos produtos que usam LLM: **GDPR/LGPD Score** e **Content Moderation** enviam
-o texto ao provedor configurado (Anthropic ou DeepSeek) para gerar a resposta. Detect,
-Redact e Risk Classifier processam tudo localmente.
+Only for the products that use an LLM: **GDPR/LGPD Score** and **Content Moderation**
+send the text to the configured provider (Anthropic or DeepSeek) to generate the
+response. Detect, Redact and Risk Classifier process everything locally.
 
-## Quais idiomas são suportados?
+## Which languages are supported?
 
-A detecção de PII cobre 29 locales em 6 idiomas (`pt`, `en`, `fr`, `es`, `de`, `it`). O
-endpoint de PII exige `locale` e rejeita com `422` qualquer locale não suportado. A
-moderação de conteúdo é feita via LLM e identifica conteúdo abusivo **independentemente
-do idioma de entrada** — por isso não exige `locale`.
+PII detection covers 29 locales across 6 languages (`pt`, `en`, `fr`, `es`, `de`, `it`).
+PII endpoints require `locale` and reject any unsupported locale with `422`. Content
+moderation is performed via LLM and identifies abusive content **regardless of the input
+language** — that is why it does not require `locale`.
 
-## Posso mandar texto em qualquer tamanho?
+## Can I send text of any size?
 
-Não. O campo `text` tem limite de 50.000 caracteres. Textos vazios ou acima do limite
-retornam `422`.
+No. The `text` field is limited to 50,000 characters. Empty or oversized texts return
+`422`.
 
-## O que é o score de conformidade?
+## What is the compliance score?
 
-É um parecer gerado por IA sobre a aderência do texto à GDPR/LGPD: um inteiro de 0 a
-100, até 5 achados (`findings`) e até 5 recomendações práticas. O `risk_level`, porém,
-é sempre calculado deterministicamente a partir das entidades detectadas.
+It is an AI-generated opinion on the text's adherence to GDPR/LGPD: an integer from 0 to
+100, up to 5 `findings` and up to 5 practical recommendations. The `risk_level`, however,
+is always calculated deterministically from the detected entities.
 
-## Como funciona o rate limit?
+## How does rate limiting work?
 
-Por API key, em janela fixa. Keys estáticas usam `RATE_LIMIT_MAX_REQUESTS` /
-`RATE_LIMIT_WINDOW_SECONDS`; clientes de marketplace usam o limite do plano (`BASIC`
-60/60 s, `PROFESSIONAL` 600/60 s, `ENTERPRISE` 6.000/60 s). Ao exceder, a resposta é
-`429` com `Retry-After`. Veja [plans.md](plans.md).
+Per API key, in a fixed window. Static keys use `RATE_LIMIT_MAX_REQUESTS` /
+`RATE_LIMIT_WINDOW_SECONDS`; marketplace customers use their plan limit (`BASIC`
+60/60 s, `PROFESSIONAL` 600/60 s, `ENTERPRISE` 6,000/60 s). When exceeded, the response is
+`429` with `Retry-After`. See [plans.md](plans.md).
 
-## Preciso de Redis?
+## Do I need Redis?
 
-Para uso normal dos endpoints de produto, não: sem `REDIS_URL`, o rate limit usa um
-contador em memória (uma réplica). Redis é **obrigatório** para o fluxo de onboarding de
-marketplace e é recomendado para múltiplas réplicas.
+For normal product endpoint usage, no: without `REDIS_URL`, rate limiting uses an
+in-memory counter (single replica). Redis is **required** for the marketplace onboarding
+flow and recommended for multiple replicas.
 
-## Como a autenticação funciona?
+## How does authentication work?
 
-Toda requisição de produto precisa de `X-API-Key`. A key pode estar na lista estática
-`API_KEYS` ou pertencer a um cliente ativo cadastrado no Redis. A API é fail-closed:
-sem nenhuma fonte configurada, responde `500`; key ausente retorna `401`; inválida ou
-cliente inativo retorna `403`.
+Every product request requires `X-API-Key`. The key can be in the static `API_KEYS` list
+or belong to an active customer stored in Redis. The API is fail-closed: with no source
+configured it returns `500`; a missing key returns `401`; an invalid key or inactive
+customer returns `403`.
 
-## Quais marketplaces são suportados?
+## Which marketplaces are supported?
 
-Azure está implementado de ponta a ponta. `AWS`, `GCP` e `RapidAPI` existem no domínio
-`Marketplace` e nos planos, mas as integrações de onboarding ainda estão pendentes. Veja
-[plans.md](plans.md).
+Azure is implemented end to end. `AWS`, `GCP` and `RapidAPI` exist in the `Marketplace`
+domain and plans, but onboarding integrations are still pending. See [plans.md](plans.md).
 
-## O Privacy Filter substitui um time jurídico ou DPO?
+## Does Privacy Filter replace a legal team or DPO?
 
-Não. Ele automatiza a triagem técnica, a anonimização e a geração de pareceres e
-recomendações, mas decisões jurídicas e de negócio ficam com o seu time.
+No. It automates technical triage, anonymization and the generation of opinions and
+recommendations, but legal and business decisions remain with your team.
 
-## Onde encontro a referência dos endpoints?
+## Where can I find the endpoint reference?
 
-Em [api-reference.md](api-reference.md). Com a API rodando, a documentação interativa
-do FastAPI também fica em `/docs` e o schema OpenAPI em `/openapi.json`.
+In [api-reference.md](api-reference.md). With the API running, FastAPI interactive
+documentation is also available at `/docs` and the OpenAPI schema at `/openapi.json`.
 
-## Como reportar uma vulnerabilidade?
+## How do I report a vulnerability?
 
-Veja [SECURITY.md](../SECURITY.md). Não abra issue pública para problemas de segurança.
+See [SECURITY.md](../SECURITY.md). Do not open a public issue for security problems.

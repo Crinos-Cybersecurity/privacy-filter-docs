@@ -1,105 +1,105 @@
-# Primeiros passos
+# Getting started
 
-O Privacy Filter é uma API HTTP (FastAPI) que processa textos em memória e devolve
-resultados estruturados em JSON. Você não precisa instalar agente, treinar modelo nem
-escrever regras de detecção: configure a chave de API, suba o serviço e faça chamadas.
+Privacy Filter is an HTTP API (FastAPI) that processes text in memory and returns
+structured JSON. You do not need to install an agent, train a model or write detection
+rules: configure the API key, start the service and make requests.
 
-## Requisitos
+## Requirements
 
 - Python 3.12+
-- [uv](https://docs.astral.sh/uv/) (gerenciador de dependências recomendado)
-- Docker e Docker Compose (opcional)
-- Redis (opcional para uso geral; **obrigatório** para onboarding de marketplace)
-- Chave da Anthropic **ou** da DeepSeek (apenas para GDPR/LGPD Score e Content Moderation)
+- [uv](https://docs.astral.sh/uv/) (recommended dependency manager)
+- Docker and Docker Compose (optional)
+- Redis (optional for general use; **required** for marketplace onboarding)
+- An Anthropic **or** DeepSeek key (only for GDPR/LGPD Score and Content Moderation)
 
-## 1. Configure o ambiente
+## 1. Configure the environment
 
-Copie o exemplo e ajuste os valores:
+Copy the example file and adjust the values:
 
 ```bash
 cp .env.example .env
 ```
 
-Variáveis principais:
+Main variables:
 
-| Variável | Obrigatória? | Descrição |
+| Variable | Required? | Description |
 | --- | --- | --- |
-| `API_KEYS` | Sim | Lista separada por vírgula de API keys estáticas aceitas pelo header `X-API-Key` |
-| `ENVIRONMENT` | Não | Ambiente lógico (`development`, `production` etc.) |
-| `LOG_LEVEL` | Não | Nível de log da aplicação (padrão `INFO`) |
-| `RATE_LIMIT_MAX_REQUESTS` | Não | Limite global padrão para keys estáticas (padrão 60) |
-| `RATE_LIMIT_WINDOW_SECONDS` | Não | Janela do rate limit global em segundos (padrão 60) |
-| `REDIS_URL` | Não | Redis para rate limit compartilhado e cadastro de clientes de marketplace |
-| `LLM_PROVIDER` | Não | `anthropic` (padrão) ou `deepseek` |
-| `ANTHROPIC_API_KEY` | Se `LLM_PROVIDER=anthropic` | Chave usada pelo GDPR/LGPD Score e Content Moderation |
-| `DEEPSEEK_API_KEY` | Se `LLM_PROVIDER=deepseek` | Chave usada pelo GDPR/LGPD Score e Content Moderation |
-| `DEEPSEEK_MODEL` | Não | Modelo DeepSeek (padrão `deepseek-chat`) |
-| `DEEPSEEK_API_BASE_URL` | Não | Base URL OpenAI-compatible da DeepSeek (padrão `https://api.deepseek.com`) |
-| `CORS_ALLOWED_ORIGINS` | Não | Origens permitidas, separadas por vírgula; vazio fecha CORS |
-| `AZURE_TENANT_ID` | Só Azure Marketplace | Tenant do App Registration |
-| `AZURE_CLIENT_ID` | Só Azure Marketplace | Client ID do App Registration |
-| `AZURE_CLIENT_SECRET` | Só Azure Marketplace | Client secret do App Registration |
-| `AZURE_MARKETPLACE_API_BASE_URL` | Não | Base URL da API do Azure Marketplace |
+| `API_KEYS` | Yes | Comma-separated static API keys accepted via `X-API-Key` header |
+| `ENVIRONMENT` | No | Logical environment (`development`, `production`, etc.) |
+| `LOG_LEVEL` | No | Application log level (default `INFO`) |
+| `RATE_LIMIT_MAX_REQUESTS` | No | Default global limit for static keys (default 60) |
+| `RATE_LIMIT_WINDOW_SECONDS` | No | Global rate limit window in seconds (default 60) |
+| `REDIS_URL` | No | Redis for shared rate limiting and marketplace customer registry |
+| `LLM_PROVIDER` | No | `anthropic` (default) or `deepseek` |
+| `ANTHROPIC_API_KEY` | If `LLM_PROVIDER=anthropic` | Key used by GDPR/LGPD Score and Content Moderation |
+| `DEEPSEEK_API_KEY` | If `LLM_PROVIDER=deepseek` | Key used by GDPR/LGPD Score and Content Moderation |
+| `DEEPSEEK_MODEL` | No | DeepSeek model (default `deepseek-chat`) |
+| `DEEPSEEK_API_BASE_URL` | No | DeepSeek OpenAI-compatible base URL (default `https://api.deepseek.com`) |
+| `CORS_ALLOWED_ORIGINS` | No | Comma-separated allowed origins; empty closes CORS |
+| `AZURE_TENANT_ID` | Azure Marketplace only | App Registration tenant |
+| `AZURE_CLIENT_ID` | Azure Marketplace only | App Registration client ID |
+| `AZURE_CLIENT_SECRET` | Azure Marketplace only | App Registration client secret |
+| `AZURE_MARKETPLACE_API_BASE_URL` | No | Azure Marketplace API base URL |
 
-Sem `API_KEYS` (e sem cadastro de clientes via Redis), a API é **fail-closed**: os
-endpoints de produto respondem `500` explicando que nenhuma API key está configurada.
+Without `API_KEYS` (and without a marketplace customer registry in Redis), the API is
+**fail-closed**: product endpoints return `500` explaining that no API key is configured.
 
-## 2. Suba a API localmente
+## 2. Start the API locally
 
 ```bash
 uv sync
 uv run uvicorn src.interface.main:app --reload --port 8000
 ```
 
-A documentação interativa do FastAPI fica disponível em
-`http://localhost:8000/docs` e o schema OpenAPI em `http://localhost:8000/openapi.json`.
+FastAPI interactive documentation is available at `http://localhost:8000/docs` and the
+OpenAPI schema at `http://localhost:8000/openapi.json`.
 
-## 3. Ou use Docker
+## 3. Or use Docker
 
 ```bash
 docker build -t privacy-filter .
-docker run -p 8000:8000 -e API_KEYS=troque-por-uma-chave-forte privacy-filter
+docker run -p 8000:8000 -e API_KEYS=replace-with-a-strong-key privacy-filter
 ```
 
-Com Redis (rate limit compartilhado e marketplace):
+With Redis (shared rate limiting and marketplace):
 
 ```bash
-API_KEYS=troque-por-uma-chave-forte docker compose up --build
+API_KEYS=replace-with-a-strong-key docker compose up --build
 ```
 
-## 4. Autenticação
+## 4. Authentication
 
-Todos os endpoints de produto exigem o header:
+Every product endpoint requires the header:
 
 ```http
-X-API-Key: sua-api-key
+X-API-Key: your-api-key
 ```
 
-A API aceita duas fontes de key:
+The API accepts two key sources:
 
-1. Lista estática `API_KEYS` do ambiente (uso administrativo/dev, sempre ativa).
-2. Cadastro de clientes de marketplace no Redis, com status `ACTIVE` (emitida no
-   onboarding). Cliente suspenso ou cancelado perde acesso imediatamente.
+1. Static `API_KEYS` list from the environment (admin/dev use, always active).
+2. Marketplace customer registry in Redis with `ACTIVE` status (issued during
+   onboarding). A suspended or canceled customer loses access immediately.
 
-## 5. Primeira requisição — PII Detect
+## 5. First request — PII Detect
 
 ```bash
 curl -X POST http://localhost:8000/v1/pii/detect \
   -H "Content-Type: application/json" \
-  -H "X-API-Key: troque-por-uma-chave-forte" \
-  -d '{"text": "Meu e-mail é ana@empresa.com", "locale": "pt-BR"}'
+  -H "X-API-Key: replace-with-a-strong-key" \
+  -d '{"text": "My email is ana@company.com", "locale": "en-US"}'
 ```
 
-Resposta esperada (resumida):
+Expected response (shortened):
 
 ```json
 {
   "entities": [
     {
       "entity_type": "EMAIL",
-      "value": "ana@empresa.com",
-      "start": 13,
-      "end": 28,
+      "value": "ana@company.com",
+      "start": 12,
+      "end": 27,
       "confidence": 0.95
     }
   ],
@@ -108,77 +108,77 @@ Resposta esperada (resumida):
 }
 ```
 
-O campo `locale` é obrigatório e deve estar entre os 29 locales suportados. Locale
-malformado ou não suportado retorna `422`, nunca uma resposta com cobertura reduzida.
+The `locale` field is required and must be one of the 29 supported locales. A malformed
+or unsupported locale returns `422`, never a response with reduced coverage.
 
-## 6. Exemplos dos outros produtos
+## 6. Examples of the other products
 
-### Mascarar PII
+### Redact PII
 
 ```bash
 curl -X POST http://localhost:8000/v1/pii/redact \
   -H "Content-Type: application/json" \
-  -H "X-API-Key: sua-api-key" \
-  -d '{"text": "Meu e-mail é ana@empresa.com", "locale": "pt-BR", "strategy": "MASK"}'
+  -H "X-API-Key: your-api-key" \
+  -d '{"text": "My email is ana@company.com", "locale": "en-US", "strategy": "MASK"}'
 ```
 
-Estratégias disponíveis: `MASK` (substitui por `*`), `TOKENIZE` (ex.: `<EMAIL_1>`) e
-`GENERALIZE` (ex.: `[EMAIL]`).
+Available strategies: `MASK` (replaces with `*`), `TOKENIZE` (e.g. `<EMAIL_1>`) and
+`GENERALIZE` (e.g. `[EMAIL]`).
 
-### Score de conformidade
+### Compliance score
 
 ```bash
 curl -X POST http://localhost:8000/v1/gdpr_lgpd/score \
   -H "Content-Type: application/json" \
-  -H "X-API-Key: sua-api-key" \
-  -d '{"text": "Política de privacidade...", "locale": "pt-BR"}'
+  -H "X-API-Key: your-api-key" \
+  -d '{"text": "Privacy policy...", "locale": "en-US"}'
 ```
 
-Requer `ANTHROPIC_API_KEY` ou `DEEPSEEK_API_KEY` conforme `LLM_PROVIDER`.
+Requires `ANTHROPIC_API_KEY` or `DEEPSEEK_API_KEY` according to `LLM_PROVIDER`.
 
-### Classificação de risco
+### Risk classification
 
 ```bash
 curl -X POST http://localhost:8000/v1/risk/classify \
   -H "Content-Type: application/json" \
-  -H "X-API-Key: sua-api-key" \
-  -d '{"text": "Texto de chat ou ticket", "locale": "pt-BR"}'
+  -H "X-API-Key: your-api-key" \
+  -d '{"text": "Chat or ticket text", "locale": "en-US"}'
 ```
 
-### Moderação de conteúdo (qualquer idioma)
+### Content moderation (any language)
 
 ```bash
 curl -X POST http://localhost:8000/v1/moderation/analyze \
   -H "Content-Type: application/json" \
-  -H "X-API-Key: sua-api-key" \
-  -d '{"text": "texto em qualquer idioma"}'
+  -H "X-API-Key: your-api-key" \
+  -d '{"text": "text in any language"}'
 ```
 
-O endpoint de moderação **não exige `locale`**: o LLM é instruído a classificar o
-conteúdo independentemente do idioma de entrada.
+The moderation endpoint **does not require `locale`**: the LLM is instructed to classify
+the content regardless of the input language.
 
-## 7. Auditoria opt-in
+## 7. Opt-in audit
 
-O header `X-Enable-Audit-Log: true` ativa o registro de auditoria para a requisição.
-Somente metadados são gravados (endpoint, cliente, quantidade e tipos de entidade);
-o texto original nunca é persistido nem logado.
+The `X-Enable-Audit-Log: true` header enables audit logging for the request. Only
+metadata is recorded (endpoint, customer, entity count and types); the original text is
+never persisted or logged.
 
-## 8. Erros comuns
+## 8. Common errors
 
-| Status | Quando ocorre |
+| Status | When it occurs |
 | --- | --- |
-| `401` | `X-API-Key` ausente |
-| `403` | API key inválida ou assinatura inativa/suspensa |
-| `422` | Texto vazio, ausente ou maior que 50.000 caracteres; locale inválido/não suportado |
-| `429` | Rate limit excedido (responde com `Retry-After`) |
-| `500` | Configuração ausente/inválida no servidor (ex.: nenhuma API key, chave LLM ausente) |
-| `502` | Erro inesperado do provedor de IA ou erro upstream |
-| `503` | Provedor de IA indisponível, timeout ou falha de conexão |
+| `401` | Missing `X-API-Key` |
+| `403` | Invalid API key or inactive/suspended subscription |
+| `422` | Empty, missing or oversized (> 50,000 chars) text; invalid/unsupported locale |
+| `429` | Rate limit exceeded (response includes `Retry-After`) |
+| `500` | Missing/invalid server configuration (e.g. no API key, missing LLM key) |
+| `502` | Unexpected AI provider error or upstream failure |
+| `503` | AI provider unavailable, timeout or connection failure |
 
-## Próximos passos
+## Next steps
 
-- [Referência da API](api-reference.md)
-- [Como funciona e arquitetura](how-it-works.md)
-- [Cobertura de detecção e moderação](detection-coverage.md)
-- [Planos, rate limit e marketplaces](plans.md)
-- [Perguntas frequentes](faq.md)
+- [API reference](api-reference.md)
+- [How it works and architecture](how-it-works.md)
+- [Detection and moderation coverage](detection-coverage.md)
+- [Plans, rate limits and marketplaces](plans.md)
+- [FAQ](faq.md)

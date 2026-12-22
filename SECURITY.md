@@ -1,57 +1,55 @@
-# Política de Segurança
+# Security Policy
 
-O Privacy Filter lida com dados pessoais e conteúdo sensível, então tratamos a
-segurança do próprio produto com o mesmo rigor que pedimos de quem o utiliza. Se você
-encontrou uma vulnerabilidade no Privacy Filter, na API ou neste repositório, queremos
-saber.
+Privacy Filter handles personal data and sensitive content, so we hold our own security
+to the same standard we ask of our users. If you believe you have found a vulnerability
+in Privacy Filter, the API or this repository, we want to hear about it.
 
-## Como reportar
+## Reporting a vulnerability
 
-**Não abra uma issue pública para problemas de segurança.**
+**Please do not open a public issue for security problems.**
 
-Reporte de forma privada por um destes canais:
+Report privately through either channel:
 
-- GitHub Security Advisory: use o botão **Report a vulnerability** na aba **Security**
-  deste repositório.
-- Contato com a Crinos Cybersecurity: [Crinos-Cybersecurity](https://github.com/Crinos-Cybersecurity)
-  (mensagem privada pelo GitHub, com "Security" no assunto).
+- GitHub Security Advisory: use the **Report a vulnerability** button in the **Security**
+  tab of this repository.
+- Crinos Cybersecurity contact: [Crinos-Cybersecurity](https://github.com/Crinos-Cybersecurity)
+  (private GitHub message with "Security" in the subject).
 
-Inclua, quando possível:
+Include as much of the following as you can:
 
-- Descrição clara do problema e impacto potencial
-- Passos para reproduzir (prova de conceito, requisição/resposta, capturas)
-- Componente afetado (API, infraestrutura, integração LLM, marketplace, documentação)
-- Sugestão de correção, se houver
+- A clear description of the issue and its potential impact
+- Steps to reproduce (proof of concept, request/response, screenshots)
+- The affected component (API, infrastructure, LLM integration, marketplace, documentation)
+- Any suggested remediation
 
-## O que esperar
+## What to expect
 
-- **Confirmação de recebimento** em até 2 dias úteis.
-- **Avaliação e atualização de status** em até 7 dias úteis.
-- Você será mantido informado durante a correção e poderá ser creditado na nota de
-  resolução, se desejar.
+- **Acknowledgement** within 2 business days.
+- **Assessment and status update** within 7 business days.
+- We will keep you informed as we work on a fix and will credit you in the resolution note
+  if you would like.
 
-## Escopo
+## Scope
 
-Dentro do escopo:
+In scope:
 
-- A API do Privacy Filter e endpoints documentados em `docs/api-reference.md`
-- Integrações de LLM (Anthropic e DeepSeek) usadas pelos produtos de LLM
-- Integração Azure Marketplace implementada pela aplicação
-- O conteúdo deste repositório de documentação
+- The Privacy Filter API and endpoints documented in `docs/api-reference.md`
+- LLM integrations (Anthropic and DeepSeek) used by the LLM products
+- The Azure Marketplace integration implemented by the application
+- The content of this documentation repository
 
-Fora do escopo:
+Out of scope:
 
-- Testes de negação de serviço, spam ou engenharia social contra o mantenedor
-- Resultados automatizados de scanners sem impacto demonstrável e reproduzível
-- Serviços de terceiros que não controlamos (Anthropic, DeepSeek, Azure, GitHub)
+- Denial-of-service testing, spam or social engineering against the maintainer
+- Automated scanner output without a demonstrated, reproducible impact
+- Third-party services we do not control (Anthropic, DeepSeek, Azure, GitHub)
 
-## Nosso compromisso
+## Our commitment
 
-Não tomaremos ação legal contra pesquisadores que:
+We will not pursue legal action against researchers who:
 
-- Ajam de boa-fé
-- Testem apenas sistemas próprios ou para os quais tenham autorização explícita
-- Reportem os achados de forma privada e deem tempo razoável para correção antes da
-  divulgação
+- Act in good faith
+- Test only systems they own or have explicit permission to test
+- Report findings privately and give us reasonable time to fix them before disclosure
 
-Obrigado por ajudar a manter o Privacy Filter e quem depende dele em segurança.
+Thank you for helping keep Privacy Filter — and everyone who depends on it — safe.

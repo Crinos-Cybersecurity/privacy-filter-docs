@@ -1,99 +1,98 @@
-# Planos, rate limit e marketplaces
+# Plans, rate limits and marketplaces
 
-O Privacy Filter combina planos comerciais genéricos com integração de marketplaces de
-nuvem. O plano define o limite de requisições do cliente; o marketplace define como o
-cliente é cadastrado, cobrado e controlado.
+Privacy Filter combines generic commercial plans with cloud marketplace integrations.
+The plan defines the customer's request limit; the marketplace defines how the customer
+is onboarded, billed and controlled.
 
-## Planos e limites
+## Plans and limits
 
-| Plano (`PlanTier`) | Limite de requisições | Janela | Indicado para |
+| Plan (`PlanTier`) | Request limit | Window | Best for |
 | --- | --- | --- | --- |
-| `BASIC` | 60 | 60 s | Pilotos, testes e baixo volume |
-| `PROFESSIONAL` | 600 | 60 s | Produtos em produção e fluxos de atendimento |
-| `ENTERPRISE` | 6.000 | 60 s | Volume alto, múltiplas réplicas e integrações críticas |
+| `BASIC` | 60 | 60 s | Pilots, testing and low volume |
+| `PROFESSIONAL` | 600 | 60 s | Production products and support workflows |
+| `ENTERPRISE` | 6,000 | 60 s | High volume, multiple replicas and critical integrations |
 
-O rate limit é contado por API key em janela fixa. Quando excedido, a API responde
-`429` com o header `Retry-After`.
+Rate limiting is counted per API key in a fixed window. When exceeded, the API returns
+`429` with a `Retry-After` header.
 
-### Key estática x cliente de marketplace
+### Static key vs. marketplace customer
 
-- **Key estática** (`API_KEYS` no ambiente): usa o limite global configurado por
-  `RATE_LIMIT_MAX_REQUESTS` / `RATE_LIMIT_WINDOW_SECONDS` (padrão 60 req / 60 s). É
-  pensada para uso administrativo e desenvolvimento.
-- **Cliente de marketplace**: usa o limite do próprio plano (`Customer.rate_limit_policy`).
-  Uma assinatura suspensa ou cancelada perde acesso imediatamente, mesmo com a key
-  correta.
+- **Static key** (`API_KEYS` in the environment): uses the global limit configured by
+  `RATE_LIMIT_MAX_REQUESTS` / `RATE_LIMIT_WINDOW_SECONDS` (default 60 req / 60 s). It is
+  intended for admin and development use.
+- **Marketplace customer**: uses their own plan limit (`Customer.rate_limit_policy`). A
+  suspended or canceled subscription loses access immediately, even with the correct key.
 
-O contador usa **Redis** quando `REDIS_URL` está configurada — necessário para
-implantação com múltiplas réplicas. Sem Redis, o limite fica em memória do processo
-(adequado apenas para uma instância).
+The counter uses **Redis** when `REDIS_URL` is configured — required for multi-replica
+deployments. Without Redis, the limit stays in process memory (suitable for a single
+instance only).
 
 ## Marketplaces
 
-| Marketplace | Situação |
+| Marketplace | Status |
 | --- | --- |
-| `AZURE` | Integração completa implementada: landing page, resolução de token, ativação, webhook de operações e confirmação |
-| `AWS` | Presente no domínio (`Marketplace`); integração de onboarding pendente |
-| `GCP` | Presente no domínio (`Marketplace`); integração de onboarding pendente |
-| `RAPIDAPI` | Presente no domínio (`Marketplace`); integração de onboarding pendente |
+| `AZURE` | Full integration implemented: landing page, token resolution, activation, operations webhook and acknowledgement |
+| `AWS` | Present in the domain (`Marketplace`); onboarding integration pending |
+| `GCP` | Present in the domain (`Marketplace`); onboarding integration pending |
+| `RAPIDAPI` | Present in the domain (`Marketplace`); onboarding integration pending |
 
-Os planos (`PlanTier`) são compartilhados entre marketplaces; cada integração traduz os
-`planId` do marketplace para o tier correspondente. Na Azure, o mapeamento atual é:
+Plans (`PlanTier`) are shared across marketplaces; each integration translates the
+marketplace `planId` to the corresponding tier. For Azure, the current mapping is:
 
-| `planId` na Azure | `PlanTier` |
+| Azure `planId` | `PlanTier` |
 | --- | --- |
 | `basic` | `BASIC` |
 | `professional` | `PROFESSIONAL` |
 | `enterprise` | `ENTERPRISE` |
 
-Um `planId` sem mapeamento gera `UnsupportedPlanError`.
+An unmapped `planId` raises `UnsupportedPlanError`.
 
-## Fluxo Azure Marketplace
+## Azure Marketplace flow
 
 ### Landing page (onboarding)
 
 `GET /v1/marketplace/azure/landing?token=<x-ms-marketplace-token>`
 
-1. A Azure entrega um token de compra opaco à Landing Page URL cadastrada no Partner
+1. Azure delivers an opaque purchase token to the Landing Page URL configured in Partner
    Center.
-2. O serviço resolve o token na SaaS Fulfillment API, obtendo `subscriptionId`,
-   `planId`, `offerId` e `quantity`.
-3. O `planId` é traduzido para `PlanTier`.
-4. Se a assinatura já existe no Redis, o cliente existente é reaproveitado; caso
-   contrário, cria-se um `Customer` com `customer_id` e `api_key` gerados por
+2. The service resolves the token in the SaaS Fulfillment API, obtaining `subscriptionId`,
+   `planId`, `offerId` and `quantity`.
+3. The `planId` is translated to `PlanTier`.
+4. If the subscription already exists in Redis, the existing customer is reused;
+   otherwise a `Customer` is created with `customer_id` and `api_key` generated by
    `secrets`.
-5. A assinatura é ativada na Azure e a resposta devolve `api_key`, `plan` e
+5. The subscription is activated in Azure and the response returns `api_key`, `plan` and
    `subscription_id`.
 
-A rota é pública de propósito: o cliente ainda não possui API key no momento do
-onboarding. Ela exige `REDIS_URL` e credenciais Azure (`AZURE_TENANT_ID`,
+The route is intentionally public: the customer does not have an API key yet during
+onboarding. It requires `REDIS_URL` and Azure credentials (`AZURE_TENANT_ID`,
 `AZURE_CLIENT_ID`, `AZURE_CLIENT_SECRET`).
 
-### Webhook de operações
+### Operations webhook
 
 `POST /v1/marketplace/azure/webhook`
 
-A Azure envia apenas `id` da operação e `subscriptionId`. O serviço busca os detalhes
-completos da operação, aplica a transição e confirma o processamento (`acknowledge`).
+Azure sends only the operation `id` and `subscriptionId`. The service fetches the full
+operation details, applies the transition and acknowledges processing.
 
-| Operação | Efeito no cliente |
+| Operation | Effect on customer |
 | --- | --- |
 | `Subscribe` | `ACTIVE` |
 | `Reinstate` | `ACTIVE` |
 | `Suspend` | `SUSPENDED` |
 | `Unsubscribe` | `UNSUBSCRIBED` |
-| `ChangePlan` | Atualiza `plan` pelo `planId` mapeado |
-| `ChangeQuantity` | Reconhecida e ignorada (não há licenciamento por assento) |
+| `ChangePlan` | Updates `plan` from the mapped `planId` |
+| `ChangeQuantity` | Acknowledged and ignored (no seat licensing) |
 
-A rota também é pública, pois a Azure não envia a nossa API key.
+The route is also public because Azure does not send our API key.
 
-### Armazenamento de clientes
+### Customer storage
 
-O `RedisCustomerRepository` guarda o cliente em JSON e mantém dois índices auxiliares:
-por `api_key` e por `marketplace_subscription_id`. As atualizações são feitas em
-pipeline transacional para manter os índices consistentes.
+`RedisCustomerRepository` stores the customer as JSON and maintains two auxiliary
+indexes: by `api_key` and by `marketplace_subscription_id`. Updates run in a transactional
+pipeline to keep the indexes consistent.
 
-O modelo de domínio tem:
+The domain model has:
 
 - `Customer`: `customer_id`, `api_key`, `marketplace`, `marketplace_subscription_id`,
   `plan`, `status`;
@@ -101,14 +100,14 @@ O modelo de domínio tem:
 - `PlanTier`: `BASIC`, `PROFESSIONAL`, `ENTERPRISE`;
 - `CustomerStatus`: `PENDING_ACTIVATION`, `ACTIVE`, `SUSPENDED`, `UNSUBSCRIBED`.
 
-## Variáveis de ambiente relacionadas
+## Related environment variables
 
 ```env
-# Limite global para keys estáticas
+# Global limit for static keys
 RATE_LIMIT_MAX_REQUESTS=60
 RATE_LIMIT_WINDOW_SECONDS=60
 
-# Redis: rate limit compartilhado + cadastro de clientes de marketplace
+# Redis: shared rate limit + marketplace customer registry
 REDIS_URL=redis://localhost:6379/0
 
 # Azure Marketplace
@@ -118,12 +117,12 @@ AZURE_CLIENT_SECRET=
 AZURE_MARKETPLACE_API_BASE_URL=https://marketplaceapi.microsoft.com/api
 ```
 
-## Notas de implementação
+## Implementation notes
 
-- O gateway Azure também expõe a chamada de Metered Billing (`usageEvent`), mas o
-  envio de eventos de uso ainda não está conectado a um caso de uso/endpoint.
-- A integração Azure deve ser validada contra a documentação vigente da Microsoft e
-  testada com uma assinatura real no Partner Center antes de ir para produção.
-- Para adicionar AWS, GCP ou RapidAPI, o padrão é replicar a estrutura de porta,
-  gateway, casos de uso e rotas do marketplace, reaproveitando `Customer`, `PlanTier`,
-  `CustomerStatus` e o repositório de clientes.
+- The Azure gateway also exposes the Metered Billing call (`usageEvent`), but emitting
+  usage events is not yet connected to a use case or endpoint.
+- The Azure integration should be validated against the current Microsoft documentation
+  and tested with a real Partner Center test subscription before production.
+- To add AWS, GCP or RapidAPI, replicate the marketplace port, gateway, use cases and
+  route structure, reusing `Customer`, `PlanTier`, `CustomerStatus` and the customer
+  repository.

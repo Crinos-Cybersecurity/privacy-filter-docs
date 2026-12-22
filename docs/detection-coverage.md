@@ -1,64 +1,64 @@
-# Cobertura de detecção e moderação
+# Detection and moderation coverage
 
-O Privacy Filter reconhece **41 tipos de entidade sensível** em **29 locales** de **6
-idiomas**, além de **10 categorias de conteúdo abusivo** via LLM.
+Privacy Filter recognizes **41 sensitive entity types** across **29 locales** in **6
+languages**, plus **10 abusive content categories** via LLM.
 
-## Tipos de entidade sensível
+## Sensitive entity types
 
-### Documentos e identificadores nacionais
+### National documents and identifiers
 
-| Tipo | Países/locales |
+| Type | Countries/locales |
 | --- | --- |
-| `CPF` | Brasil (`pt-BR`) |
-| `CNPJ` | Brasil (`pt-BR`) |
-| `CEP` | Brasil (`pt-BR`) |
+| `CPF` | Brazil (`pt-BR`) |
+| `CNPJ` | Brazil (`pt-BR`) |
+| `CEP` | Brazil (`pt-BR`) |
 | `NIF` | Portugal (`pt-PT`) |
-| `SSN` | Estados Unidos (`en-US`) |
-| `NIN` | Reino Unido (`en-GB`) |
-| `SIN` | Canadá (`en-CA`, `fr-CA`) |
-| `NIR` | França (`fr-FR`) |
+| `SSN` | United States (`en-US`) |
+| `NIN` | United Kingdom (`en-GB`) |
+| `SIN` | Canada (`en-CA`, `fr-CA`) |
+| `NIR` | France (`fr-FR`) |
 | `DNI_AR` | Argentina (`es-AR`) |
 | `CUIT_AR` | Argentina (`es-AR`) |
-| `CURP_MX` | México (`es-MX`) |
-| `RFC_MX` | México (`es-MX`) |
+| `CURP_MX` | Mexico (`es-MX`) |
+| `RFC_MX` | Mexico (`es-MX`) |
 | `RUT_CL` | Chile (`es-CL`) |
-| `CI_UY` | Uruguai (`es-UY`) |
-| `CI_PY` | Paraguai (`es-PY`) |
+| `CI_UY` | Uruguay (`es-UY`) |
+| `CI_PY` | Paraguay (`es-PY`) |
 | `DNI_PE` | Peru (`es-PE`) |
 | `RUC_PE` | Peru (`es-PE`) |
-| `CEDULA_PA` | Panamá (`es-PA`) |
-| `CEDULA_EC` | Equador (`es-EC`) |
-| `RUC_EC` | Equador (`es-EC`) |
-| `CEDULA_CO` | Colômbia (`es-CO`) |
-| `NIT_CO` | Colômbia (`es-CO`) |
-| `PPS_IE` | Irlanda (`en-IE`) |
-| `DNI_ES` | Espanha (`es-ES`) |
+| `CEDULA_PA` | Panama (`es-PA`) |
+| `CEDULA_EC` | Ecuador (`es-EC`) |
+| `RUC_EC` | Ecuador (`es-EC`) |
+| `CEDULA_CO` | Colombia (`es-CO`) |
+| `NIT_CO` | Colombia (`es-CO`) |
+| `PPS_IE` | Ireland (`en-IE`) |
+| `DNI_ES` | Spain (`es-ES`) |
 | `ID_MT` | Malta (`en-MT`) |
-| `PERSONALAUSWEIS_DE` | Alemanha (`de-DE`) |
-| `STEUER_ID_DE` | Alemanha (`de-DE`) |
-| `MATRICULE_LU` | Luxemburgo (`fr-LU`, `de-LU`) |
-| `CODICE_FISCALE_IT` | Itália (`it-IT`) |
-| `AHV_CH` | Suíça (`de-CH`, `fr-CH`, `it-CH`) |
-| `POSTAL_CODE` | Locales com código postal numérico simples |
+| `PERSONALAUSWEIS_DE` | Germany (`de-DE`) |
+| `STEUER_ID_DE` | Germany (`de-DE`) |
+| `MATRICULE_LU` | Luxembourg (`fr-LU`, `de-LU`) |
+| `CODICE_FISCALE_IT` | Italy (`it-IT`) |
+| `AHV_CH` | Switzerland (`de-CH`, `fr-CH`, `it-CH`) |
+| `POSTAL_CODE` | Locales with simple numeric postal codes |
 
-### Universais / independentes de locale
+### Universal / locale-independent
 
-| Tipo | Descrição |
+| Type | Description |
 | --- | --- |
-| `EMAIL` | Endereço de e-mail |
-| `PHONE` | Telefone em formatos internacionais/locais |
-| `PASSPORT` | Passaporte (regex best-effort 6–9 caracteres condicionada a contexto) |
-| `PERSON_NAME` | Nome de pessoa (NER spaCy do idioma) |
-| `ADDRESS` | Endereço (NER spaCy do idioma) |
-| `HEALTH_DATA` | Dado de saúde mencionado em texto livre (léxicons por idioma) |
-| `GENDER` | Gênero (léxicons por idioma) |
-| `POLITICAL` | Opinião/filiação política (léxicons por idioma) |
-| `RELIGION` | Religião (léxicons por idioma) |
-| `BIRTHDAY` | Data de nascimento condicionada a palavra de contexto |
+| `EMAIL` | Email address |
+| `PHONE` | Phone number in international/local formats |
+| `PASSPORT` | Passport (best-effort regex using 6–9 characters conditioned on context) |
+| `PERSON_NAME` | Person name (spaCy NER for the language) |
+| `ADDRESS` | Address (spaCy NER for the language) |
+| `HEALTH_DATA` | Health data mentioned in free text (per-language lexicons) |
+| `GENDER` | Gender (per-language lexicons) |
+| `POLITICAL` | Political opinion/affiliation (per-language lexicons) |
+| `RELIGION` | Religion (per-language lexicons) |
+| `BIRTHDAY` | Date of birth conditioned on a context word |
 
-## Locales suportados
+## Supported locales
 
-| Idioma | Locales |
+| Language | Locales |
 | --- | --- |
 | `pt` | `pt-BR`, `pt-PT` |
 | `en` | `en-US`, `en-GB`, `en-CA`, `en-IE`, `en-MT` |
@@ -67,47 +67,47 @@ idiomas**, além de **10 categorias de conteúdo abusivo** via LLM.
 | `de` | `de-DE`, `de-LI`, `de-LU`, `de-CH` |
 | `it` | `it-IT`, `it-VA`, `it-CH` |
 
-O `locale` é validado em duas etapas: formato `xx-XX` e presença na lista de locales
-suportados. Qualquer falha retorna `422`.
+The `locale` is validated in two steps: `xx-XX` format and presence in the supported
+locale list. Any failure returns `422`.
 
-## Severidade de risco
+## Risk severity
 
-| Nível | Tipos de entidade |
+| Level | Entity types |
 | --- | --- |
 | `CRITICAL` | `HEALTH_DATA`, `RELIGION`, `POLITICAL` |
 | `HIGH` | `CPF`, `CNPJ`, `NIF`, `SSN`, `NIN`, `SIN`, `NIR`, `DNI_AR`, `CUIT_AR`, `CURP_MX`, `RFC_MX`, `RUT_CL`, `CI_UY`, `CI_PY`, `DNI_PE`, `RUC_PE`, `CEDULA_PA`, `CEDULA_EC`, `RUC_EC`, `CEDULA_CO`, `NIT_CO`, `PPS_IE`, `DNI_ES`, `ID_MT`, `PERSONALAUSWEIS_DE`, `STEUER_ID_DE`, `MATRICULE_LU`, `CODICE_FISCALE_IT`, `AHV_CH`, `PASSPORT` |
 | `MEDIUM` | `ADDRESS`, `PERSON_NAME`, `PHONE`, `BIRTHDAY`, `GENDER` |
 | `LOW` | `CEP`, `POSTAL_CODE`, `EMAIL` |
 
-O risco de um texto é a **maior severidade** entre os tipos distintos encontrados;
-quando nenhuma entidade é detectada, o resultado é `LOW`.
+A text's risk is the **highest severity** among the distinct detected types; when no
+entity is detected, the result is `LOW`.
 
-## Categorias de moderação de conteúdo (LLM)
+## Content moderation categories (LLM)
 
-Detectadas via LLM em qualquer idioma de entrada:
+Detected via LLM in any input language:
 
-| Categoria | O que cobre |
+| Category | What it covers |
 | --- | --- |
-| `SUICIDE_SELF_HARM` | Incentivo, promoção ou instrução de suicídio ou automutilação |
-| `HOMOPHOBIA` | Conteúdo homofóbico, insultos ou discriminação contra pessoas LGBTQ+ |
-| `XENOPHOBIA` | Conteúdo xenofóbico ou discriminação contra estrangeiros/imigrantes |
-| `PEDOPHILIA` | Conteúdo sexual envolvendo menores, abuso ou exploração infantil |
-| `RACISM` | Conteúdo racista, insultos ou discriminação por raça/etnia |
-| `MISOGYNY` | Conteúdo misógino, ódio ou discriminação contra mulheres |
-| `VIOLENCE_INCITEMENT` | Incentivo, encorajamento ou ameaça de violência |
-| `HATE_SPEECH` | Discurso de ódio, desumanização ou promoção de hostilidade contra um grupo |
-| `INSULT_PROFANITY` | Xingamentos, ofensas, palavrões ou linguagem obscena |
-| `SEXUAL_CONTENT` | Conteúdo sexual explícito, pornografia ou solicitação sexual |
+| `SUICIDE_SELF_HARM` | Encouragement, promotion or instruction of suicide or self-harm |
+| `HOMOPHOBIA` | Homophobic content, slurs or discrimination against LGBTQ+ people |
+| `XENOPHOBIA` | Xenophobic content or discrimination against foreigners/immigrants |
+| `PEDOPHILIA` | Sexual content involving minors, child abuse or exploitation |
+| `RACISM` | Racist content, slurs or discrimination based on race/ethnicity |
+| `MISOGYNY` | Misogynistic content, hatred or discrimination against women |
+| `VIOLENCE_INCITEMENT` | Incitement, encouragement or threats of violence |
+| `HATE_SPEECH` | Hate speech, dehumanization or promotion of hostility against a group |
+| `INSULT_PROFANITY` | Insults, offenses, cursing or profanity |
+| `SEXUAL_CONTENT` | Explicit sexual content, pornography or sexual solicitation |
 
-Múltiplas categorias podem ser retornadas para o mesmo texto. Cada achado pode incluir
-um trecho exato (`excerpt`) e uma explicação breve (`explanation`).
+Multiple categories can be returned for the same text. Each finding may include an exact
+`excerpt` and a brief `explanation`.
 
-## Limitações conhecidas
+## Known limitations
 
-- Todos os endpoints recebem textos de até **50.000 caracteres**.
-- `PASSPORT` e `BIRTHDAY` usam detecção combinada de padrão + contexto, por isso são
+- All endpoints accept texts up to **50,000 characters**.
+- `PASSPORT` and `BIRTHDAY` combine pattern and context detection, so they are
   best-effort.
-- A detecção de PII é determinística e local; a moderação de conteúdo depende do LLM
-  configurado (Anthropic ou DeepSeek).
-- Locales não suportados são rejeitados com `422` em vez de processados com cobertura
-  parcial.
+- PII detection is deterministic and local; content moderation depends on the configured
+  LLM (Anthropic or DeepSeek).
+- Unsupported locales are rejected with `422` instead of being processed with partial
+  coverage.
