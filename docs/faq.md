@@ -10,21 +10,23 @@ PII products share the same detection engine.
 
 Not for PII Detect, PII Redact and Sensitive Risk Classifier — those are 100%
 deterministic (regex + spaCy + lexicons). Only **GDPR/LGPD Score** and **Content
-Moderation** use an LLM, and the provider can be Anthropic or DeepSeek, chosen by the
-administrator via `LLM_PROVIDER`.
+Moderation** use an LLM, with DeepSeek as the primary provider and Anthropic as the
+backup, configured by the administrator.
 
 ## Which AI provider is used?
 
 The administrator chooses via an environment variable:
 
 ```env
-LLM_PROVIDER=anthropic   # default
-# or
-LLM_PROVIDER=deepseek
+LLM_PROVIDER=deepseek          # primary (default)
+LLM_FALLBACK_PROVIDER=anthropic  # backup used if primary fails
 ```
 
-The corresponding key (`ANTHROPIC_API_KEY` or `DEEPSEEK_API_KEY`) must be configured. An
-invalid `LLM_PROVIDER` returns a structured `500`.
+If the primary provider is unavailable, rate limited, misconfigured or returns an error,
+the request automatically falls back to the backup provider. Set
+`LLM_FALLBACK_PROVIDER=` to disable fallback. The corresponding keys
+(`DEEPSEEK_API_KEY`, `ANTHROPIC_API_KEY`) must be configured. An invalid provider name
+returns a structured `500`.
 
 ## Is text stored?
 
@@ -41,8 +43,8 @@ the response cache.
 ## Is text sent externally?
 
 Only for the products that use an LLM: **GDPR/LGPD Score** and **Content Moderation**
-send the text to the configured provider (Anthropic or DeepSeek) to generate the
-response. Detect, Redact and Risk Classifier process everything locally.
+send the text to the configured provider order (DeepSeek primary, Anthropic backup) to
+generate the response. Detect, Redact and Risk Classifier process everything locally.
 
 ## Which languages are supported?
 

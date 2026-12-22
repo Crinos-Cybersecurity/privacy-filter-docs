@@ -108,6 +108,6 @@ Multiple categories can be returned for the same text. Each finding may include 
 - `PASSPORT` and `BIRTHDAY` combine pattern and context detection, so they are
   best-effort.
 - PII detection is deterministic and local; content moderation depends on the configured
-  LLM (Anthropic or DeepSeek).
+  LLM (DeepSeek primary, Anthropic backup).
 - Unsupported locales are rejected with `422` instead of being processed with partial
   coverage.

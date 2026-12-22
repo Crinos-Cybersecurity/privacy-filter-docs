@@ -117,7 +117,7 @@ LLM generates only `score`, `findings` and `recommendations`.
 - `score`: integer between `0` and `100` (100 = fully compliant).
 - `risk_level`: `LOW`, `MEDIUM`, `HIGH` or `CRITICAL`.
 - `findings` and `recommendations`: up to 5 items each.
-- Requires `ANTHROPIC_API_KEY` or `DEEPSEEK_API_KEY` according to `LLM_PROVIDER`.
+- Requires `DEEPSEEK_API_KEY` (primary) and optionally `ANTHROPIC_API_KEY` (backup), according to `LLM_PROVIDER` and `LLM_FALLBACK_PROVIDER`.
 
 ## 4. Sensitive Risk Classifier
 
@@ -277,9 +277,11 @@ The counter uses Redis when `REDIS_URL` is configured; otherwise it stays in mem
 
 ## LLM (GDPR/LGPD Score and Content Moderation)
 
-The provider is chosen by the admin via `LLM_PROVIDER=anthropic|deepseek`. Calls use
-structured output and map errors to the HTTP statuses above. No detection, redaction or
-risk result depends on an LLM.
+The provider order is configured by the admin via `LLM_PROVIDER` (default `deepseek`)
+and `LLM_FALLBACK_PROVIDER` (default `anthropic`). When the primary provider is
+unavailable, rate limited, misconfigured or returns an error, the request is retried
+automatically on the backup provider. Calls use structured output and map errors to the
+HTTP statuses above. No detection, redaction or risk result depends on an LLM.
 
 Successful LLM responses are cached by a SHA-256 key derived from the text hash, locale
 (when applicable), product, and provider/model identity. The cache TTL is controlled by

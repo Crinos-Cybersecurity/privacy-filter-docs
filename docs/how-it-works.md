@@ -90,10 +90,18 @@ Reuses deterministic detection and uses generative AI only for the opinion: a `s
 from 0 to 100, up to 5 `findings` and up to 5 `recommendations`. The `risk_level` remains
 derived deterministically from detection, never from the LLM.
 
-The AI provider is chosen by the administrator via `LLM_PROVIDER`:
+The provider order is configured by the administrator via `LLM_PROVIDER` and
+`LLM_FALLBACK_PROVIDER`:
 
-- `anthropic` (default) — official `AsyncAnthropic` SDK, model configured in the gateway;
-- `deepseek` — OpenAI-compatible API via `httpx`, with `response_format: json_object`.
+- `deepseek` (default primary) — OpenAI-compatible API via `httpx`, with
+  `response_format: json_object`;
+- `anthropic` (default backup) — official `AsyncAnthropic` SDK, model configured in the
+  gateway.
+
+If the primary provider raises any LLM error (rate limit, timeout, connection failure,
+misconfiguration or upstream error), the request is automatically retried on the backup
+provider. If the backup also fails, its error is returned to the client. If only the
+backup key is configured, the service uses the backup directly.
 
 Prompts are localized by language (`pt`, `en`, `fr`, `es`, `de`, `it`) and require the
 opinion never to reproduce the original sensitive content.

@@ -106,7 +106,7 @@
     <ol class="steps">
       <li><b>Deterministic detection</b><p>Country-specific regex + spaCy models and language lexicons locate national documents, contact details, names, addresses, health data, religion, political opinion and more. The locale is mandatory and never silently degraded.</p></li>
       <li><b>Anonymization and classification</b><p>The same detection result powers masking, tokenization, generalization and deterministic risk classification as LOW, MEDIUM, HIGH or CRITICAL.</p></li>
-      <li><b>Generative AI under admin control</b><p>GDPR/LGPD Score and Content Moderation use Anthropic or DeepSeek, selected by environment variable. Detection, redaction and risk remain 100% deterministic and LLM-free.</p></li>
+      <li><b>Generative AI under admin control</b><p>GDPR/LGPD Score and Content Moderation use DeepSeek as primary and Anthropic as automatic backup. Detection, redaction and risk remain 100% deterministic and LLM-free.</p></li>
       <li><b>Production-ready responses</b><p>Structured JSON, fail-closed authentication, plan-based rate limits, closed CORS by default, payload-free logs and opt-in metadata-only audit.</p></li>
     </ol>
     <div class="tags">
@@ -114,8 +114,8 @@
       <span class="tag">LGPD</span>
       <span class="tag">PII</span>
       <span class="tag">spaCy</span>
-      <span class="tag">Anthropic</span>
       <span class="tag">DeepSeek</span>
+      <span class="tag">Anthropic</span>
       <span class="tag">Azure Marketplace</span>
     </div>
   </section>

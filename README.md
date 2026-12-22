@@ -89,8 +89,9 @@ Full list in [docs/detection-coverage.md](docs/detection-coverage.md).
 - **Fail-closed authentication**: without `API_KEYS` or an active customer, the request is
   denied.
 - **Closed CORS by default**: origins must be explicitly configured.
-- **Configurable AI provider**: the admin chooses between Anthropic and DeepSeek via
-  `LLM_PROVIDER`; keys live only in environment variables.
+- **Resilient AI provider order**: DeepSeek is the primary provider and Anthropic is the
+  backup used when DeepSeek fails; configurable via `LLM_PROVIDER` and
+  `LLM_FALLBACK_PROVIDER`; keys live only in environment variables.
 
 See [SECURITY.md](SECURITY.md) for the vulnerability reporting channel.
 

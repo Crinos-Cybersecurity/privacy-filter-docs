@@ -10,7 +10,7 @@ rules: configure the API key, start the service and make requests.
 - [uv](https://docs.astral.sh/uv/) (recommended dependency manager)
 - Docker and Docker Compose (optional)
 - Redis (optional for general use; **required** for marketplace onboarding)
-- An Anthropic **or** DeepSeek key (only for GDPR/LGPD Score and Content Moderation)
+- A DeepSeek key (primary) and optionally an Anthropic key (backup), only for GDPR/LGPD Score and Content Moderation
 
 ## 1. Configure the environment
 
@@ -30,9 +30,10 @@ Main variables:
 | `RATE_LIMIT_MAX_REQUESTS` | No | Default global limit for static keys (default 60) |
 | `RATE_LIMIT_WINDOW_SECONDS` | No | Global rate limit window in seconds (default 60) |
 | `REDIS_URL` | No | Redis for shared rate limiting and marketplace customer registry |
-| `LLM_PROVIDER` | No | `anthropic` (default) or `deepseek` |
-| `ANTHROPIC_API_KEY` | If `LLM_PROVIDER=anthropic` | Key used by GDPR/LGPD Score and Content Moderation |
-| `DEEPSEEK_API_KEY` | If `LLM_PROVIDER=deepseek` | Key used by GDPR/LGPD Score and Content Moderation |
+| `LLM_PROVIDER` | No | Primary AI provider: `deepseek` (default) or `anthropic` |
+| `LLM_FALLBACK_PROVIDER` | No | Backup AI provider (default `anthropic`); set empty to disable fallback |
+| `ANTHROPIC_API_KEY` | If Anthropic is primary/backup | Key used by GDPR/LGPD Score and Content Moderation |
+| `DEEPSEEK_API_KEY` | If DeepSeek is primary/backup | Key used by GDPR/LGPD Score and Content Moderation |
 | `DEEPSEEK_MODEL` | No | DeepSeek model (default `deepseek-chat`) |
 | `DEEPSEEK_API_BASE_URL` | No | DeepSeek OpenAI-compatible base URL (default `https://api.deepseek.com`) |
 | `RESPONSE_CACHE_TTL_SECONDS` | No | LLM response cache TTL in seconds (default `3600`; `0` disables). Uses Redis when `REDIS_URL` is set, otherwise in-memory |
@@ -135,7 +136,7 @@ curl -X POST http://localhost:8000/v1/gdpr_lgpd/score \
   -d '{"text": "Privacy policy...", "locale": "en-US"}'
 ```
 
-Requires `ANTHROPIC_API_KEY` or `DEEPSEEK_API_KEY` according to `LLM_PROVIDER`.
+Requires `DEEPSEEK_API_KEY` for the primary provider and optionally `ANTHROPIC_API_KEY` for the backup provider.
 
 ### Risk classification
 
