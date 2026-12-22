@@ -79,7 +79,10 @@ Full list in [docs/detection-coverage.md](docs/detection-coverage.md).
 
 ## Privacy and security by design
 
-- **Zero retention by default**: text is never written to disk or a database.
+- **Zero retention of input text**: input text is never written to disk or a database.
+- **Configurable LLM response cache**: successful LLM outputs are cached using a hash of
+  the text + locale + provider/model (no raw input text in the key). Set
+  `RESPONSE_CACHE_TTL_SECONDS=0` to disable.
 - **Payload-free logs**: access logs record only method, route, status and duration.
 - **Opt-in audit**: the `X-Enable-Audit-Log: true` header records metadata only (count
   and types), never the content.

@@ -28,9 +28,15 @@ invalid `LLM_PROVIDER` returns a structured `500`.
 
 ## Is text stored?
 
-No. Processing happens in memory and the text is not persisted to disk or a database.
-Access logs do not record payloads. Audit is opt-in (`X-Enable-Audit-Log: true`) and
-records metadata only (count and detected types), never the content.
+The input text is not persisted to disk or a database, and access logs do not record
+payloads. Audit is opt-in (`X-Enable-Audit-Log: true`) and records metadata only (count
+and detected types), never the content.
+
+Successful LLM responses (GDPR/LGPD Score and Content Moderation) can be cached for a
+configurable TTL. The cache key is a SHA-256 hash of the text hash, locale, product and
+provider/model — no raw input text is stored in the key. Moderation findings cached in
+the response may include text excerpts. Set `RESPONSE_CACHE_TTL_SECONDS=0` to disable
+the response cache.
 
 ## Is text sent externally?
 

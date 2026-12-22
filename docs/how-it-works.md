@@ -149,8 +149,12 @@ Full details in [plans.md](plans.md).
 
 ## Privacy and security
 
-- **Zero retention:** text is processed in memory and discarded; nothing is written to
-  disk or a database.
+- **Zero retention of input text:** input text is processed in memory and discarded;
+  nothing is written to disk or a database.
+- **Optional LLM response cache:** successful LLM outputs are cached by a SHA-256 key
+  (text hash + locale + provider/model) for `RESPONSE_CACHE_TTL_SECONDS` seconds (Redis
+  when configured, otherwise in memory). The raw input text is not stored in the key;
+  set the TTL to `0` to disable caching.
 - **Payload-free logs:** the access middleware records only method, route, status and
   duration.
 - **Opt-in audit:** the `X-Enable-Audit-Log: true` header records metadata only.

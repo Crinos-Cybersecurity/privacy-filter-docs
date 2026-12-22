@@ -35,6 +35,7 @@ Main variables:
 | `DEEPSEEK_API_KEY` | If `LLM_PROVIDER=deepseek` | Key used by GDPR/LGPD Score and Content Moderation |
 | `DEEPSEEK_MODEL` | No | DeepSeek model (default `deepseek-chat`) |
 | `DEEPSEEK_API_BASE_URL` | No | DeepSeek OpenAI-compatible base URL (default `https://api.deepseek.com`) |
+| `RESPONSE_CACHE_TTL_SECONDS` | No | LLM response cache TTL in seconds (default `3600`; `0` disables). Uses Redis when `REDIS_URL` is set, otherwise in-memory |
 | `CORS_ALLOWED_ORIGINS` | No | Comma-separated allowed origins; empty closes CORS |
 | `AZURE_TENANT_ID` | Azure Marketplace only | App Registration tenant |
 | `AZURE_CLIENT_ID` | Azure Marketplace only | App Registration client ID |

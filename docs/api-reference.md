@@ -280,3 +280,8 @@ The counter uses Redis when `REDIS_URL` is configured; otherwise it stays in mem
 The provider is chosen by the admin via `LLM_PROVIDER=anthropic|deepseek`. Calls use
 structured output and map errors to the HTTP statuses above. No detection, redaction or
 risk result depends on an LLM.
+
+Successful LLM responses are cached by a SHA-256 key derived from the text hash, locale
+(when applicable), product, and provider/model identity. The cache TTL is controlled by
+`RESPONSE_CACHE_TTL_SECONDS` (default 3600 seconds; `0` disables caching). Redis is used
+when `REDIS_URL` is configured, otherwise an in-memory cache is used.
