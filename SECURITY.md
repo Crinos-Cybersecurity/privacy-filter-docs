@@ -13,8 +13,8 @@ Reporte de forma privada por um destes canais:
 
 - GitHub Security Advisory: use o botão **Report a vulnerability** na aba **Security**
   deste repositório.
-- Contato com o mantenedor: [angelotieres](https://github.com/angelotieres) (mensagem
-  privada pelo GitHub, com "Security" no assunto).
+- Contato com a Crinos Cybersecurity: [Crinos-Cybersecurity](https://github.com/Crinos-Cybersecurity)
+  (mensagem privada pelo GitHub, com "Security" no assunto).
 
 Inclua, quando possível:
 

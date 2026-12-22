@@ -124,10 +124,10 @@ O guia completo está em [docs/getting-started.md](docs/getting-started.md). Em 
 
 ## Contato
 
-- GitHub: [angelotieres](https://github.com/angelotieres)
-- Repositório de documentação: [privacy-filter-docs](https://github.com/angelotieres/privacy-filter-docs)
+- Organização: [Crinos Cybersecurity](https://github.com/Crinos-Cybersecurity)
+- Repositório de documentação: [privacy-filter-docs](https://github.com/Crinos-Cybersecurity/privacy-filter-docs)
 
 ---
 
-© Angelo Tiéres. Privacy Filter é um projeto de conformidade e proteção de dados. Todos
-os direitos reservados — veja [LICENSE](LICENSE).
+© Crinos Cybersecurity. Privacy Filter é um produto da Crinos Cybersecurity. Todos os
+direitos reservados — veja [LICENSE](LICENSE).
