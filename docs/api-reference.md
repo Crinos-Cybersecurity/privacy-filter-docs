@@ -193,7 +193,7 @@ Possible categories: `SUICIDE_SELF_HARM`, `HOMOPHOBIA`, `XENOPHOBIA`, `PEDOPHILI
 `GET /v1/marketplace/azure/landing?token=<x-ms-marketplace-token>`
 
 **Public** route used as the Landing Page URL in Partner Center. It resolves the opaque
-Azure token, maps `planId` to `PlanTier` (`BASIC`, `PROFESSIONAL`, `ENTERPRISE`), creates
+Azure token, maps `planId` to `PlanTier` (`FREE`, `BASIC`, `PROFESSIONAL`, `ENTERPRISE`), creates
 or reuses the customer, issues the API key and activates the subscription.
 
 **Response `200`**
@@ -263,8 +263,14 @@ The limit is counted per API key in a fixed window:
 
 - Static keys (`API_KEYS`): use `RATE_LIMIT_MAX_REQUESTS` /
   `RATE_LIMIT_WINDOW_SECONDS` (default 60 req / 60 s).
-- Marketplace customers: use their plan limit (`BASIC` 60/60 s, `PROFESSIONAL`
-  600/60 s, `ENTERPRISE` 6,000/60 s).
+- Marketplace customers: use their plan limits:
+  - `FREE`: 1 request/s and 100 requests/month
+  - `BASIC`: 10 requests/s and 1,000 requests/month
+  - `PROFESSIONAL`: 100 requests/s and 10,000 requests/month
+  - `ENTERPRISE`: 1,000 requests/s and 100,000 requests/month
+
+The per-second limit uses a fixed 1-second window. The monthly quota is counted per
+calendar month (UTC); exceeding either limit returns `429` with `Retry-After`.
 
 The counter uses Redis when `REDIS_URL` is configured; otherwise it stays in memory
 (suitable for a single replica only).

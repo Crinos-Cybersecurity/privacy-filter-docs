@@ -130,7 +130,7 @@ DeepSeek.
 ## Marketplace, customers and plans
 
 Marketplace customers have their own identity: `Customer` with our issued `api_key`,
-`marketplace`, `marketplace_subscription_id`, `plan` (`BASIC`, `PROFESSIONAL`,
+`marketplace`, `marketplace_subscription_id`, `plan` (`FREE`, `BASIC`, `PROFESSIONAL`,
 `ENTERPRISE`) and `status` (`PENDING_ACTIVATION`, `ACTIVE`, `SUSPENDED`, `UNSUBSCRIBED`).
 The registry lives in Redis (`RedisCustomerRepository`) with indexes by API key and by
 subscription.

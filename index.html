@@ -52,7 +52,7 @@
   ul.find{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:8px 22px}
   ul.find li{font-size:14px;padding-left:20px;position:relative;color:var(--text)}
   ul.find li::before{content:"";position:absolute;left:0;top:.62em;width:7px;height:7px;border-radius:2px;background:var(--accent)}
-  .plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+  .plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px}
   .plan{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:24px;display:flex;flex-direction:column}
   .plan.featured{border-color:var(--accent)}
   .plan h3{color:var(--strong);font-size:17px;margin-bottom:4px}
@@ -169,8 +169,19 @@
     <h2>Plans and limits</h2>
     <div class="plans">
       <div class="plan">
+        <h3>FREE</h3>
+        <div class="price">1 req/s · 100/month</div>
+        <ul>
+          <li>Evaluation and prototyping</li>
+          <li>PII detection and redaction</li>
+          <li>Per-API-key rate limit</li>
+          <li>Monthly request quota</li>
+        </ul>
+        <a class="btn" href="docs/plans.md">Plan details</a>
+      </div>
+      <div class="plan">
         <h3>BASIC</h3>
-        <div class="price">60 req / 60 s</div>
+        <div class="price">10 req/s · 1,000/month</div>
         <ul>
           <li>Pilots and validation</li>
           <li>PII detection and redaction</li>
@@ -181,7 +192,7 @@
       </div>
       <div class="plan featured">
         <h3>PROFESSIONAL</h3>
-        <div class="price">600 req / 60 s</div>
+        <div class="price">100 req/s · 10,000/month</div>
         <ul>
           <li>Production products</li>
           <li>Support, chat and tickets</li>
@@ -192,7 +203,7 @@
       </div>
       <div class="plan">
         <h3>ENTERPRISE</h3>
-        <div class="price">6,000 req / 60 s</div>
+        <div class="price">1,000 req/s · 100,000/month</div>
         <ul>
           <li>High volume and multiple replicas</li>
           <li>Shared Redis for rate limiting</li>

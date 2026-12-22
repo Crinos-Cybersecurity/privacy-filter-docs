@@ -93,11 +93,12 @@ See [SECURITY.md](SECURITY.md) for the vulnerability reporting channel.
 
 ## Plans and rate limits
 
-| Plan | Default limit | Best for |
-| --- | --- | --- |
-| **BASIC** | 60 requests / 60 s | Pilots, validation and low volume |
-| **PROFESSIONAL** | 600 requests / 60 s | Production products and support workflows |
-| **ENTERPRISE** | 6,000 requests / 60 s | High volume, multiple replicas and critical integrations |
+| Plan | Rate limit | Monthly quota | Best for |
+| --- | --- | --- | --- |
+| **FREE** | 1 request / s | 100 requests / month | Evaluation and prototyping |
+| **BASIC** | 10 requests / s | 1,000 requests / month | Pilots, validation and low volume |
+| **PROFESSIONAL** | 100 requests / s | 10,000 requests / month | Production products and support workflows |
+| **ENTERPRISE** | 1,000 requests / s | 100,000 requests / month | High volume, multiple replicas and critical integrations |
 
 Marketplaces supported in the domain: **Azure**, **AWS**, **GCP** and **RapidAPI**. Full
 onboarding integration is implemented for Azure; the others are prepared in the

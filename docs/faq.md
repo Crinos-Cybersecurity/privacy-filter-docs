@@ -58,10 +58,13 @@ is always calculated deterministically from the detected entities.
 
 ## How does rate limiting work?
 
-Per API key, in a fixed window. Static keys use `RATE_LIMIT_MAX_REQUESTS` /
-`RATE_LIMIT_WINDOW_SECONDS`; marketplace customers use their plan limit (`BASIC`
-60/60 s, `PROFESSIONAL` 600/60 s, `ENTERPRISE` 6,000/60 s). When exceeded, the response is
-`429` with `Retry-After`. See [plans.md](plans.md).
+Per API key. Marketplace customers use their plan limits: `FREE` 1 req/s and 100
+req/month; `BASIC` 10 req/s and 1,000 req/month; `PROFESSIONAL` 100 req/s and 10,000
+req/month; `ENTERPRISE` 1,000 req/s and 100,000 req/month. The per-second window is
+fixed at 1 second and the monthly quota resets at the beginning of each calendar month
+(UTC). Static keys use `RATE_LIMIT_MAX_REQUESTS` / `RATE_LIMIT_WINDOW_SECONDS`. When
+either limit is exceeded, the response is `429` with `Retry-After`. See
+[plans.md](plans.md).
 
 ## Do I need Redis?
 

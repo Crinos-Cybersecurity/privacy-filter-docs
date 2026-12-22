@@ -1,19 +1,27 @@
 # Plans, rate limits and marketplaces
 
 Privacy Filter combines generic commercial plans with cloud marketplace integrations.
-The plan defines the customer's request limit; the marketplace defines how the customer
+The plan defines the customer's rate limit and monthly quota; the marketplace defines how the customer
 is onboarded, billed and controlled.
 
 ## Plans and limits
 
-| Plan (`PlanTier`) | Request limit | Window | Best for |
+| Plan (`PlanTier`) | Requests per second | Monthly quota | Best for |
 | --- | --- | --- | --- |
-| `BASIC` | 60 | 60 s | Pilots, testing and low volume |
-| `PROFESSIONAL` | 600 | 60 s | Production products and support workflows |
-| `ENTERPRISE` | 6,000 | 60 s | High volume, multiple replicas and critical integrations |
+| `FREE` | 1 | 100 | Evaluation and prototyping |
+| `BASIC` | 10 | 1,000 | Pilots, testing and low volume |
+| `PROFESSIONAL` | 100 | 10,000 | Production products and support workflows |
+| `ENTERPRISE` | 1,000 | 100,000 | High volume, multiple replicas and critical integrations |
 
-Rate limiting is counted per API key in a fixed window. When exceeded, the API returns
-`429` with a `Retry-After` header.
+Both limits are counted per API key:
+
+- **Per-second rate limit:** fixed 1-second window.
+- **Monthly quota:** request count per calendar month (UTC), resetting at the start of
+  each month.
+
+When either limit is exceeded, the API returns `429` with a `Retry-After` header. Quota
+counters use Redis when `REDIS_URL` is configured (shared across replicas); otherwise
+they live in process memory (single replica only).
 
 ### Static key vs. marketplace customer
 
@@ -41,6 +49,7 @@ marketplace `planId` to the corresponding tier. For Azure, the current mapping i
 
 | Azure `planId` | `PlanTier` |
 | --- | --- |
+| `free` | `FREE` |
 | `basic` | `BASIC` |
 | `professional` | `PROFESSIONAL` |
 | `enterprise` | `ENTERPRISE` |
@@ -97,13 +106,13 @@ The domain model has:
 - `Customer`: `customer_id`, `api_key`, `marketplace`, `marketplace_subscription_id`,
   `plan`, `status`;
 - `Marketplace`: `AZURE`, `AWS`, `GCP`, `RAPIDAPI`;
-- `PlanTier`: `BASIC`, `PROFESSIONAL`, `ENTERPRISE`;
+- `PlanTier`: `FREE`, `BASIC`, `PROFESSIONAL`, `ENTERPRISE`;
 - `CustomerStatus`: `PENDING_ACTIVATION`, `ACTIVE`, `SUSPENDED`, `UNSUBSCRIBED`.
 
 ## Related environment variables
 
 ```env
-# Global limit for static keys
+# Global limit for static keys (admin/dev)
 RATE_LIMIT_MAX_REQUESTS=60
 RATE_LIMIT_WINDOW_SECONDS=60
 
