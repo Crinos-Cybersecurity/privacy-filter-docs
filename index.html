@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy Filter — Encontre e proteja dados pessoais antes que virem passivo</title>
+<meta name="description" content="API de conformidade GDPR/LGPD: detecção e anonimização de PII, score de conformidade, classificação de risco e moderação de conteúdo com IA.">
+<style>
+  :root{
+    --bg:#070b14; --surface:#0d1424; --elevated:#111a2e; --border:#1c2a44; --border-strong:#2b3f63;
+    --text:#c9d6ea; --strong:#f2f7ff; --muted:#7c8db0; --accent:#22d3ee; --accent-fg:#04121a; --danger:#ef4444;
+    --radius:12px; --font:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{background:var(--bg);color:var(--text);font-family:var(--font);line-height:1.65;-webkit-font-smoothing:antialiased}
+  a{color:var(--accent);text-decoration:none}
+  a:hover{text-decoration:underline}
+  .wrap{max-width:960px;margin:0 auto;padding:0 22px}
+  header{padding:26px 0;border-bottom:1px solid var(--border)}
+  .nav{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+  .brand{font-weight:800;font-size:19px;color:var(--strong);letter-spacing:-.02em}
+  .brand span{color:var(--accent)}
+  .nav-links{display:flex;gap:18px;font-size:14px;flex-wrap:wrap}
+  .nav-links a{color:var(--muted)}
+  .nav-links a:hover{color:var(--strong)}
+  .hero{padding:74px 0 60px;text-align:center}
+  .hero h1{font-size:clamp(30px,5.4vw,50px);line-height:1.1;color:var(--strong);letter-spacing:-.03em;margin-bottom:18px}
+  .hero h1 em{font-style:normal;color:var(--accent)}
+  .hero p{font-size:17px;color:var(--muted);max-width:660px;margin:0 auto 30px}
+  .cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+  .btn{display:inline-block;padding:12px 22px;border-radius:var(--radius);font-weight:600;font-size:15px;border:1px solid var(--border-strong);color:var(--strong)}
+  .btn:hover{text-decoration:none;border-color:var(--accent)}
+  .btn-primary{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+  .btn-primary:hover{filter:brightness(1.1)}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:44px 0 0}
+  .stat{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px 12px}
+  .stat b{display:block;font-size:26px;color:var(--strong);letter-spacing:-.02em}
+  .stat small{color:var(--muted);font-size:13px}
+  section{padding:54px 0;border-top:1px solid var(--border)}
+  h2{font-size:24px;color:var(--strong);letter-spacing:-.02em;margin-bottom:24px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px}
+  .card h3{font-size:15px;color:var(--strong);margin-bottom:8px}
+  .card p{font-size:14px;color:var(--muted)}
+  .card code{font-size:12px;color:var(--accent)}
+  ol.steps{list-style:none;counter-reset:s}
+  ol.steps li{counter-increment:s;position:relative;padding:0 0 22px 52px}
+  ol.steps li::before{content:counter(s,decimal-leading-zero);position:absolute;left:0;top:2px;color:var(--accent);font-weight:700;font-size:13px;letter-spacing:.06em}
+  ol.steps li b{display:block;color:var(--strong);font-size:15px}
+  ol.steps li p{font-size:14px;color:var(--muted)}
+  ul.find{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:8px 22px}
+  ul.find li{font-size:14px;padding-left:20px;position:relative;color:var(--text)}
+  ul.find li::before{content:"";position:absolute;left:0;top:.62em;width:7px;height:7px;border-radius:2px;background:var(--accent)}
+  .plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+  .plan{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:24px;display:flex;flex-direction:column}
+  .plan.featured{border-color:var(--accent)}
+  .plan h3{color:var(--strong);font-size:17px;margin-bottom:4px}
+  .plan .price{color:var(--accent);font-weight:700;font-size:22px;margin-bottom:12px}
+  .plan ul{list-style:none;font-size:14px;color:var(--muted);margin-bottom:20px}
+  .plan li{padding-left:18px;position:relative;margin-bottom:6px}
+  .plan li::before{content:"✓";position:absolute;left:0;color:var(--ok,#22c55e)}
+  .plan .btn{margin-top:auto;text-align:center}
+  .tags{display:flex;gap:12px;flex-wrap:wrap;margin-top:20px}
+  .tag{border:1px solid var(--border-strong);border-radius:999px;padding:5px 14px;font-size:13px;color:var(--muted)}
+  .closing{text-align:center}
+  .closing p{color:var(--muted);margin-bottom:22px}
+  footer{padding:34px 0;border-top:1px solid var(--border);color:var(--muted);font-size:13px;text-align:center}
+  footer a{color:var(--muted);text-decoration:underline}
+  @media(max-width:560px){.stats{grid-template-columns:1fr}.hero{padding:52px 0 40px}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap nav">
+    <div class="brand">Privacy<span>Filter</span></div>
+    <nav class="nav-links">
+      <a href="#how">Como funciona</a>
+      <a href="#products">Produtos</a>
+      <a href="#coverage">Cobertura</a>
+      <a href="#plans">Planos</a>
+      <a href="docs/getting-started.md">Docs</a>
+      <a href="docs/api-reference.md">API</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="hero wrap" style="border-top:none">
+    <h1>Encontre e proteja dados pessoais<br><em>antes que virem passivo</em></h1>
+    <p>API de conformidade GDPR/LGPD que reúne detecção de PII, anonimização, score de conformidade, classificação de risco e moderação de conteúdo em um único motor. 29 locales, 6 idiomas e 41 tipos de dados sensíveis.</p>
+    <div class="cta">
+      <a class="btn btn-primary" href="docs/getting-started.md">Começar agora</a>
+      <a class="btn" href="docs/api-reference.md">Ver referência da API</a>
+    </div>
+    <div class="stats">
+      <div class="stat"><b>41</b><small>Tipos de entidade sensível</small></div>
+      <div class="stat"><b>29</b><small>Locales em 6 idiomas</small></div>
+      <div class="stat"><b>10</b><small>Categorias de moderação via LLM</small></div>
+    </div>
+  </section>
+
+  <section class="wrap" id="how">
+    <h2>Um motor de detecção, cinco produtos</h2>
+    <ol class="steps">
+      <li><b>Detecção determinística</b><p>Regex por país + modelos spaCy e léxicons por idioma localizam documentos nacionais, contatos, nomes, endereços, dados de saúde, religião, opinião política e mais. O locale é obrigatório e nunca é degradado silenciosamente.</p></li>
+      <li><b>Anonimização e classificação</b><p>O mesmo resultado de detecção alimenta mascaramento, tokenização, generalização e a classificação determinística de risco em LOW, MEDIUM, HIGH ou CRITICAL.</p></li>
+      <li><b>IA generativa sob controle do admin</b><p>GDPR/LGPD Score e Content Moderation usam Anthropic ou DeepSeek, selecionado por variável de ambiente. Detecção, redação e risco continuam 100% determinísticos e sem LLM.</p></li>
+      <li><b>Resposta pronta para produção</b><p>JSON estruturado, autenticação fail-closed, rate limit por plano, CORS fechado por padrão, logs sem payload e auditoria apenas opt-in com metadados.</p></li>
+    </ol>
+    <div class="tags">
+      <span class="tag">GDPR</span>
+      <span class="tag">LGPD</span>
+      <span class="tag">PII</span>
+      <span class="tag">spaCy</span>
+      <span class="tag">Anthropic</span>
+      <span class="tag">DeepSeek</span>
+      <span class="tag">Azure Marketplace</span>
+    </div>
+  </section>
+
+  <section class="wrap" id="products">
+    <h2>O que a API entrega</h2>
+    <div class="grid">
+      <div class="card">
+        <h3>PII Detect</h3>
+        <p>Localiza entidades sensíveis com tipo, valor, posição, confiança e contagem.<br><code>POST /v1/pii/detect</code></p>
+      </div>
+      <div class="card">
+        <h3>PII Redact</h3>
+        <p>Anonimiza textos com estratégias MASK, TOKENIZE ou GENERALIZE.<br><code>POST /v1/pii/redact</code></p>
+      </div>
+      <div class="card">
+        <h3>GDPR/LGPD Score</h3>
+        <p>Gera score 0–100, achados e recomendações de conformidade usando seu provedor de LLM.<br><code>POST /v1/gdpr_lgpd/score</code></p>
+      </div>
+      <div class="card">
+        <h3>Sensitive Risk Classifier</h3>
+        <p>Classifica fluxos contínuos (chat, ticket, log) em LOW, MEDIUM, HIGH ou CRITICAL.<br><code>POST /v1/risk/classify</code></p>
+      </div>
+      <div class="card">
+        <h3>Content Moderation</h3>
+        <p>Identifica conteúdo abusivo em qualquer idioma via LLM, com categoria, trecho e explicação.<br><code>POST /v1/moderation/analyze</code></p>
+      </div>
+      <div class="card">
+        <h3>Marketplace</h3>
+        <p>Onboarding Azure com API key própria, planos e webhook de operações. AWS, GCP e RapidAPI no domínio.<br><code>/v1/marketplace/azure/*</code></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap" id="coverage">
+    <h2>O que o Privacy Filter identifica</h2>
+    <ul class="find">
+      <li>CPF, CNPJ, CEP e documentos nacionais de 20+ países</li>
+      <li>E-mail, telefone, passaporte, endereço e nome de pessoa</li>
+      <li>Dados de saúde, gênero, religião, opinião política e aniversário</li>
+      <li>Incentivo ao suicídio ou automutilação</li>
+      <li>Homofobia, xenofobia, pedofilia, racismo e misoginia</li>
+      <li>Incentivo a violência e discurso de ódio</li>
+      <li>Xingamentos, ofensas e palavras de baixo calão</li>
+      <li>Conteúdo sexual</li>
+    </ul>
+    <p style="margin-top:20px;color:var(--muted);font-size:14px">Veja a lista completa em <a href="docs/detection-coverage.md">docs/detection-coverage.md</a>.</p>
+  </section>
+
+  <section class="wrap" id="plans">
+    <h2>Planos e limites</h2>
+    <div class="plans">
+      <div class="plan">
+        <h3>BASIC</h3>
+        <div class="price">60 req / 60 s</div>
+        <ul>
+          <li>Pilotos e validação</li>
+          <li>Detecção e redação de PII</li>
+          <li>Rate limit por API key</li>
+          <li>Ideal para baixo volume</li>
+        </ul>
+        <a class="btn" href="docs/plans.md">Detalhes dos planos</a>
+      </div>
+      <div class="plan featured">
+        <h3>PROFESSIONAL</h3>
+        <div class="price">600 req / 60 s</div>
+        <ul>
+          <li>Produtos em produção</li>
+          <li>Atendimento, chat e tickets</li>
+          <li>Score de conformidade e moderação</li>
+          <li>Rate limit por plano</li>
+        </ul>
+        <a class="btn btn-primary" href="docs/plans.md">Detalhes dos planos</a>
+      </div>
+      <div class="plan">
+        <h3>ENTERPRISE</h3>
+        <div class="price">6.000 req / 60 s</div>
+        <ul>
+          <li>Volume alto e múltiplas réplicas</li>
+          <li>Redis compartilhado para rate limit</li>
+          <li>Integrações críticas</li>
+          <li>Marketplace e onboarding</li>
+        </ul>
+        <a class="btn" href="docs/plans.md">Detalhes dos planos</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap closing">
+    <h2>Privacidade desde a primeira requisição</h2>
+    <p>Textos processados em memória, logs sem payload, auditoria opt-in só com metadados e autenticação fail-closed.</p>
+    <div class="cta">
+      <a class="btn btn-primary" href="docs/getting-started.md">Primeiros passos</a>
+      <a class="btn" href="docs/how-it-works.md">Como funciona por dentro</a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    Privacy Filter é mantido por Angelo Tiéres. · <a href="https://github.com/angelotieres">GitHub</a> · <a href="SECURITY.md">Segurança</a> · <a href="LICENSE">Licença</a>
+  </div>
+</footer>
+
+</body>
+</html>
